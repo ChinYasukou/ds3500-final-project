@@ -22,13 +22,15 @@ def standings_chart(frame: pd.DataFrame) -> alt.Chart:
         # sort=None keeps the order the API returned instead of sorting by name.
         y=alt.Y("team_name:N", sort=None, title=None,
                 axis=alt.Axis(labelLimit=220, labelOverlap=False)),
-    )
-    bars = base.mark_bar().encode(
+        # Bars and value labels share the conference color, which stays readable
+        # on both Streamlit's light and dark backgrounds.
         color=alt.Color(
             "conference:N",
             scale=alt.Scale(domain=list(COLORS), range=list(COLORS.values())),
             legend=alt.Legend(title=None, orient="top"),
         ),
+    )
+    bars = base.mark_bar().encode(
         tooltip=[
             alt.Tooltip("team_name:N", title="Team"),
             alt.Tooltip("wins:Q", title="Wins"),
