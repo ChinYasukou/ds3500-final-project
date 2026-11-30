@@ -48,7 +48,7 @@ Updated Nov 25, 2026. Shared setup is complete and available on `main`. The thre
 | --- | --- |
 | Application foundation and shared helpers | Complete |
 | Verified dataset and reproducible database import | Complete |
-| Sebastian's standings feature and tests | Pending |
+| Sebastian's standings feature and tests | Implemented on `feature/team-standings` with 10 API tests and 10 UI tests. Sebastian's core feature test and peer review are pending |
 | Zexian's leaderboard feature and tests | Pending |
 | Jinghao's comparison feature and tests | Pending |
 | Integrated feature validation and teammate reproduction | Pending |
@@ -103,7 +103,7 @@ source .venv/bin/activate
 python -m streamlit run ui/app.py
 ```
 
-Open Streamlit at <http://localhost:8501> and click **Check API and database connection**. After importing the snapshot, the connection check reports 30 team and 569 player records. FastAPI's interactive documentation is at <http://127.0.0.1:8000/docs>.
+Open Streamlit at <http://localhost:8501>. The standings section shows all 30 teams. Choose East or West to filter the win-percentage chart and table. Expand **Connection status** and click **Check API and database connection**. After importing the snapshot, the check reports 30 team and 569 player records. FastAPI's interactive documentation is at <http://127.0.0.1:8000/docs>.
 
 Optional environment variables are `NBA_DB_PATH` for the SQLite file and `NBA_API_URL` for the API base URL. Defaults are `data/nba.sqlite3` and `http://127.0.0.1:8000`. Set the same `NBA_DB_PATH` in initialization and API terminals. Relative database paths resolve from the working directory.
 
@@ -113,11 +113,13 @@ Optional environment variables are `NBA_DB_PATH` for the SQLite file and `NBA_AP
 api/
   main.py                 FastAPI entry point and readiness endpoint
   catalog.py              Shared season and player-selector endpoints
+  standings.py            Cached conference standings ordered by win percentage
   storage.py              SQLite initialization and read-only SQL helper
   cache.py                Shared bounded TTL response cache
   schema.sql              Team and player table definitions
 ui/
-  app.py                  Streamlit entry point and HTTP connection check
+  app.py                  Streamlit entry point and connection diagnostics
+  standings.py            Conference filter, win-percentage bars, and standings table
   api_client.py           Shared HTTP JSON client with timeout
 scripts/
   init_db.py              Create empty SQLite tables
@@ -132,6 +134,8 @@ tests/
   test_foundation.py      Schema, readiness, and UI failure checks
   test_shared_data.py     Validation, repeat imports, rollback, and snapshot checks
   test_shared_api.py      Selectors, cache hits, expiration, capacity, and concurrency
+  test_standings.py       Conference filtering, win percentage, tie order, validation, and caching
+  test_standings_ui.py    Conference changes, displayed values, tie note, and failure states
 requirements.txt          Pinned Python dependencies
 ```
 
@@ -256,6 +260,17 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [ ] Personally write and explain comparison feature tests.
 - [ ] Open a feature PR, obtain peer review, and prepare the live demonstration.
 
+### Sebastian's standings feature checklist
+
+`GET /standings?season=2024-25&conference=East` returns `{"season", "conference", "items": [...]}`. Each item has `team_id`, `team_name`, `conference`, `wins`, `losses`, and a full-precision `win_pct = wins / (wins + losses)`. `conference` accepts `East`, `West`, or `All` and defaults to `All`. Teams are ordered by win percentage, then alphabetically by team name. There is no rank field because tied teams, such as DEN, LAC, and LAL at 50-32, follow a statistical ordering rather than the NBA's official tiebreakers. The UI names each tie group in a caption. Invalid seasons or conferences return 422, unknown seasons return 404, valid filters without teams return an empty `items` list, and database failures return 503. Responses are cached by season and conference.
+
+- [x] Implement the conference-filtered SQLite query and standings API response.
+- [x] Add season and conference controls and send them through the HTTP client.
+- [x] Display win-percentage bars with a .500 reference line and a standings table.
+- [x] Integrate season and conference with the shared cache and validate invalid filters.
+- [ ] Personally write and explain `test_conference_filter_percentages_and_tie_order` in `tests/test_standings.py`.
+- [ ] Open a feature PR, obtain Zexian's review, and prepare the live demonstration.
+
 ### Git collaboration and commit messages
 
 Use the same shared repository. Choose the workflow that fits the change.
@@ -333,7 +348,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Pending | Pending | Pending | Pending |
-| Sebastian Brookes | Pending | Pending | Pending | Pending |
+| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_conference_filter_percentages_and_tie_order` (pending), plus `tests/test_standings.py` and `tests/test_standings_ui.py` | Pending | Pending |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
