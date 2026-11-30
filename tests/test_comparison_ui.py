@@ -1,14 +1,16 @@
 """Exercise the Streamlit comparison controls and returned API results."""
 
 import json
-from pathlib import Path
 from urllib.parse import urlparse
 
 import pytest
 import requests
 from streamlit.testing.v1 import AppTest
 
-APP_PATH = Path(__file__).resolve().parents[1] / "ui/app.py"
+def comparison_page():
+    from ui.comparison import render_comparison
+
+    render_comparison()
 PLAYERS = [
     {"player_id": "p1", "player_name": "LeBron James", "games_played": 70,
      "points_per_game": 24.4, "rebounds_per_game": 7.8, "assists_per_game": 8.2},
@@ -55,7 +57,7 @@ def api_calls(monkeypatch):
 
 
 def test_comparison_page_displays_chart_and_api_values(api_calls):
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     assert not page.exception
     assert len(page.selectbox) == 3
     assert len(page.get("vega_lite_chart")) == 1
@@ -69,7 +71,7 @@ def test_comparison_page_displays_chart_and_api_values(api_calls):
 
 
 def test_changing_player_updates_http_request_and_results(api_calls):
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     page.selectbox[1].set_value("p3").run()
     assert not page.exception
     table = page.dataframe[0].value
@@ -81,7 +83,7 @@ def test_changing_player_updates_http_request_and_results(api_calls):
 
 
 def test_second_selector_excludes_first_player(api_calls):
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     assert "LeBron James" not in page.selectbox[2].options
     page.selectbox[1].set_value("p2").run()
     assert not page.exception
@@ -95,7 +97,7 @@ def test_comparison_page_handles_api_connection_failure(monkeypatch):
         raise requests.ConnectionError("unavailable")
 
     monkeypatch.setattr(requests, "get", disconnected)
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     assert not page.exception
     assert "Could not load player comparisons" in page.error[0].value
     assert not page.dataframe
@@ -103,7 +105,7 @@ def test_comparison_page_handles_api_connection_failure(monkeypatch):
 
 def test_comparison_page_handles_empty_seasons(monkeypatch):
     monkeypatch.setattr(requests, "get", lambda *args, **kwargs: response_for({"items": []}))
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     assert not page.exception
     assert "No seasons available" in page.info[0].value
     assert not page.selectbox
@@ -116,21 +118,50 @@ def test_comparison_page_handles_too_few_players(monkeypatch):
         return response_for({"items": [{"player_id": "p1", "player_name": "Only Player"}]})
 
     monkeypatch.setattr(requests, "get", get)
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     assert not page.exception
     assert "At least two players" in page.info[0].value
 
 
-def test_comparison_page_reports_api_error(api_calls, monkeypatch):
+@pytest.mark.parametrize("status, detail", [
+    (404, "Player not found"),
+    (422, [{"loc": ["query", "player_a"], "msg": "Field required", "type": "missing"}]),
+    (503, "Database unavailable"),
+])
+def test_comparison_page_reports_api_error(api_calls, monkeypatch, status, detail):
     get = requests.get
 
     def failing_comparison(url, **kwargs):
         if urlparse(url).path == "/comparison":
-            return response_for({"detail": "Season not found"}, status=404)
+            return response_for({"detail": detail}, status=status)
         return get(url, **kwargs)
 
     monkeypatch.setattr(requests, "get", failing_comparison)
-    page = AppTest.from_file(APP_PATH, default_timeout=10).run()
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
     assert not page.exception
-    assert "Could not load player comparisons" in page.error[0].value
+    assert f"HTTP {status}" in page.error[0].value
+    assert (detail if isinstance(detail, str) else "Field required") in page.error[0].value
+    assert "Check that the API is running" not in page.error[0].value
     assert not page.dataframe
+
+
+def test_comparison_page_reports_timeout(monkeypatch):
+    def timed_out(*args, **kwargs):
+        raise requests.Timeout("slow API")
+
+    monkeypatch.setattr(requests, "get", timed_out)
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
+    assert not page.exception
+    assert "timed out" in page.error[0].value
+    assert not page.dataframe
+
+
+def test_comparison_page_handles_non_json_api_error(monkeypatch):
+    response = requests.Response()
+    response.status_code = 502
+    response._content = b"<html>Bad gateway</html>"
+    monkeypatch.setattr(requests, "get", lambda *args, **kwargs: response)
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
+    assert not page.exception
+    assert "HTTP 502" in page.error[0].value
+    assert "Bad gateway" not in page.error[0].value

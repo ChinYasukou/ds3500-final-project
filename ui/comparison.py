@@ -77,6 +77,27 @@ def render_comparison() -> None:
             f"{season} regular season · Data from [BoxScore Lab](https://boxscorelab.com/downloads/) "
             "and NBA Stats."
         )
+    except requests.Timeout:
+        st.error("The player comparison request timed out. Please try again in a moment.")
+    except requests.HTTPError as error:
+        response = error.response
+        status = response.status_code if response is not None else "unknown"
+        detail = "No error details were returned."
+        if response is not None:
+            try:
+                payload = response.json()
+                api_detail = payload.get("detail") if isinstance(payload, dict) else None
+                if isinstance(api_detail, str) and api_detail:
+                    detail = api_detail
+                elif isinstance(api_detail, list):
+                    messages = [
+                        str(item["msg"]) for item in api_detail
+                        if isinstance(item, dict) and item.get("msg")
+                    ]
+                    detail = "; ".join(messages) or detail
+            except ValueError:
+                pass
+        st.error(f"The API rejected the player comparison request (HTTP {status}). {detail}")
     except requests.RequestException:
         st.error("Could not load player comparisons. Check that the API is running, then refresh the page.")
     except (KeyError, TypeError, ValueError):
