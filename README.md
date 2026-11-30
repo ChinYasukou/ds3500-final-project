@@ -192,7 +192,7 @@ The import also accepts `--database PATH` or the shared `NBA_DB_PATH` environmen
 
 ## Feature API contracts and acceptance checks
 
-The comparison endpoint is implemented. Standings and leaderboards remain planned. Agree on their JSON fields before implementing the UI.
+The comparison and standings endpoints are implemented. Leaderboards remain planned. Agree on their JSON fields before implementing the UI.
 
 | Feature | Planned request | Response content | Acceptance checks |
 | --- | --- | --- | --- |
@@ -278,9 +278,10 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Add season and conference controls and send them through the HTTP client.
 - [x] Display win-percentage bars with a 0.500 reference line and a standings table.
 - [x] Integrate season and conference with the shared cache and validate invalid filters.
-- [ ] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
+- [x] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
 - [x] Open [standings PR #2](https://github.com/ChinYasukou/ds3500-final-project/pull/2).
-- [ ] Obtain Zexian's review and prepare the live demonstration.
+- [x] Obtain [Jinghao's review](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merge into `main`.
+- [ ] Prepare the live demonstration.
 
 ### Git collaboration and commit messages
 
@@ -359,7 +360,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | Sebastian reviewed Nov 30; fixes await recheck |
-| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | Jinghao approved and merged Nov 30 |
+| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | [Jinghao approved](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merged Nov 30 |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
