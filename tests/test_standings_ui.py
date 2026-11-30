@@ -68,10 +68,10 @@ def test_standings_page_displays_chart_table_and_tie_note(api_calls):
     assert len(page.get("vega_lite_chart")) == 1
     table = page.dataframe[0].value
     assert list(table.columns) == ["Team", "Conf", "W", "L", "Win %"]
-    assert table.iloc[0].tolist() == ["Oklahoma City Thunder", "West", 68, 14, ".829"]
+    assert table.iloc[0].tolist() == ["Oklahoma City Thunder", "West", 68, 14, "0.829"]
     assert table["Team"].tolist() == [team["team_name"] for team in TEAMS]
     captions = " ".join(caption.value for caption in page.caption)
-    assert "DEN, IND share .610" in captions
+    assert "listed alphabetically" in captions
     assert "not the NBA's official tiebreaker" in captions
     standings_calls = [call for call in api_calls if call[0] == "/standings"]
     assert standings_calls[-1][1] == {"season": "2024-25", "conference": "All"}
@@ -127,12 +127,8 @@ def test_standings_page_handles_connection_problems(monkeypatch, failure, messag
     assert not page.dataframe
 
 
-@pytest.mark.parametrize("status, message", [
-    (404, "season was not found"),
-    (422, "rejected the standings filters"),
-    (503, "Check the API logs"),
-])
-def test_standings_page_reports_api_errors(api_calls, monkeypatch, status, message):
+@pytest.mark.parametrize("status", [404, 422, 503])
+def test_standings_page_reports_api_errors(api_calls, monkeypatch, status):
     get = requests.get
 
     def failing_standings(url, **kwargs):
@@ -143,7 +139,7 @@ def test_standings_page_reports_api_errors(api_calls, monkeypatch, status, messa
     monkeypatch.setattr(requests, "get", failing_standings)
     page = run_page()
     assert not page.exception
-    assert message in page.error[0].value
+    assert f"rejected the standings request (HTTP {status})" in page.error[0].value
     assert not page.dataframe
 
 

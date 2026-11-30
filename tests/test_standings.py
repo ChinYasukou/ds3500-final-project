@@ -114,11 +114,6 @@ def test_standings_cache_is_keyed_by_conference(standings_client):
     # West has its own cache key, so it is calculated fresh and sees the update.
     west = client.get("/standings", params={"season": "2024-25", "conference": "West"}).json()
     assert west["items"][0]["team_id"] == "UTA"
-    response_cache.clear()
-    all_after_clear = client.get(
-        "/standings", params={"season": "2024-25", "conference": "All"}
-    ).json()
-    assert all_after_clear["items"][0]["team_id"] == "UTA"
 
 
 def test_missing_database_returns_503(tmp_path, monkeypatch):

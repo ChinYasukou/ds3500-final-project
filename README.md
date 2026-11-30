@@ -262,11 +262,11 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 
 ### Sebastian's standings feature checklist
 
-`GET /standings?season=2024-25&conference=East` returns `{"season", "conference", "items": [...]}`. Each item has `team_id`, `team_name`, `conference`, `wins`, `losses`, and a full-precision `win_pct = wins / (wins + losses)`. `conference` accepts `East`, `West`, or `All` and defaults to `All`. Teams are ordered by win percentage, then alphabetically by team name. There is no rank field because tied teams, such as DEN, LAC, and LAL at 50-32, follow a statistical ordering rather than the NBA's official tiebreakers. The UI names each tie group in a caption. Invalid seasons or conferences return 422, unknown seasons return 404, valid filters without teams return an empty `items` list, and database failures return 503. Responses are cached by season and conference.
+`GET /standings?season=2024-25&conference=East` returns `{"season", "conference", "items": [...]}`. Each item has `team_id`, `team_name`, `conference`, `wins`, `losses`, and a full-precision `win_pct = wins / (wins + losses)`. `conference` accepts `East`, `West`, or `All` and defaults to `All`. Teams are ordered by win percentage, then alphabetically by team name. There is no rank field because tied teams, such as DEN, LAC, and LAL at 50-32, follow a statistical ordering rather than the NBA's official tiebreakers. When any teams share a win percentage, the UI adds a caption saying so. Invalid seasons or conferences return 422, unknown seasons return 404, valid filters without teams return an empty `items` list, and database failures return 503. Responses are cached by season and conference.
 
 - [x] Implement the conference-filtered SQLite query and standings API response.
 - [x] Add season and conference controls and send them through the HTTP client.
-- [x] Display win-percentage bars with a .500 reference line and a standings table.
+- [x] Display win-percentage bars with a 0.500 reference line and a standings table.
 - [x] Integrate season and conference with the shared cache and validate invalid filters.
 - [ ] Personally write and explain `test_conference_filter_percentages_and_tie_order` in `tests/test_standings.py`.
 - [ ] Open a feature PR, obtain Zexian's review, and prepare the live demonstration.
