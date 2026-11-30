@@ -261,7 +261,8 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Display grouped bars and a table for the three per-game statistics.
 - [x] Integrate comparison parameters with the shared cache and validate invalid selections.
 - [ ] Review and explain the 12 comparison API tests and 7 UI tests before presentation.
-- [ ] Open a feature PR, obtain peer review, and prepare the live demonstration.
+- [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
+- [ ] Obtain teammate review and prepare the live demonstration.
 
 ### Git collaboration and commit messages
 
@@ -339,7 +340,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
-| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py` and `tests/test_comparison_ui.py` cover results, cache behavior, player changes, and failure states | Pending | Pending |
+| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py` and `tests/test_comparison_ui.py` cover results, cache behavior, player changes, and failure states | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | Pending |
 | Sebastian Brookes | Pending | Pending | Pending | Pending |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
