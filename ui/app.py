@@ -6,13 +6,16 @@ import streamlit as st
 if __package__:
     from .api_client import fetch_json
     from .comparison import render_comparison
+    from .standings import render_standings
 else:
     from api_client import fetch_json
     from comparison import render_comparison
+    from standings import render_standings
 
 st.set_page_config(page_title="NBA Interactive Dashboard", page_icon="🏀")
 st.title("🏀 NBA Interactive Dashboard")
 render_comparison()
+render_standings()
 
 with st.expander("Connection status"):
     if st.button("Check API and database connection"):

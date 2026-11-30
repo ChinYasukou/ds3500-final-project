@@ -1,0 +1,99 @@
+"""Streamlit conference filter, win-percentage chart, and table for team standings."""
+
+import altair as alt
+import pandas as pd
+import requests
+import streamlit as st
+
+if __package__:
+    from .api_client import fetch_json
+else:
+    from api_client import fetch_json
+
+CONFERENCES = ["All", "East", "West"]
+COLORS = {"East": "#2D6CDF", "West": "#E89B38"}
+
+
+def standings_chart(frame: pd.DataFrame) -> alt.Chart:
+    """Horizontal win-percentage bars in the API's order, each labeled with its value,
+    plus a dashed .500 line."""
+    base = alt.Chart(frame).encode(
+        x=alt.X("win_pct:Q", title="Win percentage", scale=alt.Scale(domain=[0, 1])),
+        # sort=None keeps the order the API returned instead of sorting by name.
+        y=alt.Y("team_name:N", sort=None, title=None,
+                axis=alt.Axis(labelLimit=220, labelOverlap=False)),
+        # Bars and value labels share the conference color, which stays readable
+        # on both Streamlit's light and dark backgrounds.
+        color=alt.Color(
+            "conference:N",
+            scale=alt.Scale(domain=list(COLORS), range=list(COLORS.values())),
+            legend=alt.Legend(title=None, orient="top"),
+        ),
+    )
+    bars = base.mark_bar().encode(
+        tooltip=[
+            alt.Tooltip("team_name:N", title="Team"),
+            alt.Tooltip("wins:Q", title="Wins"),
+            alt.Tooltip("losses:Q", title="Losses"),
+            alt.Tooltip("win_pct:Q", title="Win %", format=".3f"),
+        ],
+    )
+    # The value printed just past the end of each bar, so no hover is needed.
+    labels = base.mark_text(align="left", dx=4).encode(
+        text=alt.Text("win_pct:Q", format=".3f")
+    )
+    even = alt.Chart(pd.DataFrame({"win_pct": [0.5]})).mark_rule(
+        strokeDash=[4, 4], color="gray"
+    ).encode(x="win_pct:Q")
+    # Layers draw in order, so the labels go last and sit on top of the dashed line.
+    return (bars + even + labels).properties(height=26 * len(frame))
+
+
+def render_standings() -> None:
+    st.subheader("Team standings")
+    try:
+        seasons = fetch_json("/seasons")["items"]
+        if not seasons:
+            st.info("No seasons available. Import the shared dataset and refresh the page.")
+            return
+        season = st.selectbox("Season", seasons, key="standings_season")
+        conference = st.radio(
+            "Conference", CONFERENCES, horizontal=True, key="standings_conference"
+        )
+        result = fetch_json("/standings", {"season": season, "conference": conference})
+        if not result["items"]:
+            st.info(f"No team records found for {conference} in {season}.")
+            return
+
+        frame = pd.DataFrame(result["items"])
+        st.altair_chart(standings_chart(frame), width="stretch")
+        table = pd.DataFrame({
+            "Team": frame["team_name"],
+            "Conf": frame["conference"],
+            "W": frame["wins"],
+            "L": frame["losses"],
+            "Win %": frame["win_pct"].map("{:.3f}".format),
+        })
+        st.dataframe(table, hide_index=True, width="stretch")
+
+        st.caption("Win percentage = wins ÷ (wins + losses). The dashed line marks 0.500.")
+        if frame["win_pct"].duplicated().any():
+            st.caption(
+                "Teams with equal win percentages are listed alphabetically. This is a "
+                "statistical ordering, not the NBA's official tiebreaker."
+            )
+        st.caption(
+            f"{season} regular season · Data from [BoxScore Lab](https://boxscorelab.com/downloads/) "
+            "and NBA Stats."
+        )
+    except requests.Timeout:
+        st.error("The standings request timed out. Check that the API is running, then refresh the page.")
+    except requests.HTTPError as error:
+        st.error(
+            f"The API rejected the standings request (HTTP {error.response.status_code}). "
+            "Re-import the shared dataset or check the API logs, then refresh the page."
+        )
+    except requests.RequestException:
+        st.error("Could not load team standings. Check that the API is running, then refresh the page.")
+    except (KeyError, TypeError, ValueError):
+        st.error("The API returned unexpected standings data. Check the API response and refresh the page.")

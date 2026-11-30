@@ -11,7 +11,7 @@ The NBA visualization topic is selected. The assignments below are proposed by J
 | Member | New feature | User action and useful result | Suggested feature branch | Peer reviewer |
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Player comparison | Select two players and compare points, rebounds, and assists per game in grouped bars and a table. | `feature/player-comparison` | Sebastian |
-| Sebastian Brookes | Team standings | Select East, West, or all teams and view wins, losses, win percentage, and a win-percentage bar chart. | `feature/team-standings` | Zexian |
+| Sebastian Brookes | Team standings | Select East, West, or all teams and view wins, losses, win percentage, and a win-percentage bar chart. | `feature/team-standings` | Jinghao |
 | Zexian Li | Player leaderboards | Select points, rebounds, or assists per game and a minimum games played threshold to view the top 10 players. | `feature/player-leaderboards` | Jinghao |
 
 Shared preparation is available on `main`. Everyone can pull it before starting their own feature branch. The follow-up responsibilities are as follows.
@@ -36,33 +36,34 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 | CSV validation and transactional season import | Included |
 | Shared `/seasons` and `/players` selector APIs | Included |
 | Shared HTTP client and read-only SQLite query helper | Included |
-| Player comparison API, selectors, chart, table, and cache integration | Implemented on `feature/player-comparison`, pending peer review |
-| Standings and leaderboard APIs, controls, and charts | Pending |
+| Player comparison API, selectors, chart, table, and cache integration | Implemented on `feature/player-comparison`; Sebastian reviewed it and follow-up fixes are ready for recheck |
+| Team standings API, conference controls, chart, and table | Reviewed and merged into `main` via PR #2 |
+| Player leaderboard API, controls, and chart | Pending Zexian's implementation |
 | Parameter-aware API response cache with 300-second TTL | Included and connected to selector APIs, ready for feature endpoints |
 | Individual feature tests, peer reviews, and demonstrations | Pending |
 
 ### Progress checkpoint
 
-Updated Nov 25, 2026. Shared setup is complete and available on `main`. The comparison feature is implemented end to end on `feature/player-comparison`, with peer review pending. Standings and leaderboards are pending.
+Updated Nov 30, 2026. Shared setup and Sebastian's reviewed standings feature are on `main`. The comparison branch includes both features and addresses Sebastian's error-handling feedback; PR #1 remains open for recheck and merge. Zexian's leaderboards remain pending.
 
 | Milestone | Status |
 | --- | --- |
 | Application foundation and shared helpers | Complete |
 | Verified dataset and reproducible database import | Complete |
-| Sebastian's standings feature and tests | Pending |
+| Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Pending |
-| Jinghao's comparison feature and tests | Implemented with 12 API tests and 7 UI tests, pending peer review |
+| Jinghao's comparison feature and tests | 12 API cases and 11 UI cases; review fixes implemented, awaiting recheck and merge |
 | Integrated feature validation and teammate reproduction | Pending |
 | Live demonstration and demo-testing submission | Pending |
 | Final contribution evidence and repository submission | Pending |
 
-This is 2 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
+This is 3 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
 
 ### Shared setup verification
 
 On Nov 25, the shared test suite passed **19 tests**. A temporary independent project directory was used to verify source checksums, regenerate identical cleaned CSVs, import the season twice, run all tests, start FastAPI and Streamlit, call the catalog endpoints over HTTP, and use the Streamlit connection button. The API returned 30 teams and 569 players. Optional restoration from the pinned download URLs and `python -m pip check` also passed.
 
-The next handoff step is each teammate pulling `main` and reproducing the same commands on their own computer. The comparison feature has 12 API tests and 7 UI tests, bringing the full suite to 38 passing tests. Live HTTP and UI checks verified LeBron James versus Stephen Curry and switching the first player to Luka Dončić. Browser inspection confirmed the selectors, chart, and table render correctly. The other two members' features remain pending.
+On Nov 30, the comparison branch was synchronized with `main`, retaining both API routers and both UI sections. Comparison tests cover HTTP 404/422/503 details, timeouts, and non-JSON errors. The combined suite contains 63 passing cases: 19 shared, 23 comparison, and 21 standings. Sebastian's review of PR #1 is recorded; follow-up changes await his recheck. Team reproduction and Zexian's leaderboard implementation remain pending.
 
 ## Architecture
 
@@ -104,7 +105,7 @@ source .venv/bin/activate
 python -m streamlit run ui/app.py
 ```
 
-Open Streamlit at <http://localhost:8501>. The comparison page initially shows LeBron James and Stephen Curry. Search or choose different players to update the grouped chart and statistics table automatically. The second selector excludes the first player. Expand **Connection status** for the API/database check, which reports 30 team and 569 player records after import. FastAPI's interactive documentation is at <http://127.0.0.1:8000/docs>.
+Open Streamlit at <http://localhost:8501>. The comparison section initially shows LeBron James and Stephen Curry. Choose different players to update the grouped chart and table; the second selector excludes the first player. The standings section shows all 30 teams, with East and West filters for the win-percentage chart and table. Expand **Connection status** to check the API and database (30 teams and 569 players after import). FastAPI documentation is at <http://127.0.0.1:8000/docs>.
 
 Optional environment variables are `NBA_DB_PATH` for the SQLite file and `NBA_API_URL` for the API base URL. Defaults are `data/nba.sqlite3` and `http://127.0.0.1:8000`. Set the same `NBA_DB_PATH` in initialization and API terminals. Relative database paths resolve from the working directory.
 
@@ -115,12 +116,14 @@ api/
   main.py                 FastAPI entry point and readiness endpoint
   catalog.py              Shared season and player-selector endpoints
   comparison.py           Cached two-player season comparison endpoint
+  standings.py            Cached conference standings ordered by win percentage
   storage.py              SQLite initialization and read-only SQL helper
   cache.py                Shared bounded TTL response cache
   schema.sql              Team and player table definitions
 ui/
   app.py                  Streamlit entry point and connection diagnostics
   comparison.py           Player selectors, grouped bars, and statistics table
+  standings.py            Conference filter, win-percentage bars, and standings table
   api_client.py           Shared HTTP JSON client with timeout
 scripts/
   init_db.py              Create empty SQLite tables
@@ -137,10 +140,12 @@ tests/
   test_shared_api.py      Selectors, cache hits, expiration, capacity, and concurrency
   test_comparison.py      Comparison results, validation, SQL binding, and caching
   test_comparison_ui.py   Player selection, displayed values, chart, and failure states
+  test_standings.py       Conference filtering, win percentage, tie order, validation, and caching
+  test_standings_ui.py    Conference changes, displayed values, tie note, and failure states
 requirements.txt          Pinned Python dependencies
 ```
 
-The comparison router is implemented in `api/comparison.py` and registered in `api/main.py`. Add the remaining feature routers in `api/standings.py` and `api/leaderboards.py`. Place their UI sections in matching modules under `ui/`. Coordinate edits to the shared entry points through small PRs.
+The comparison and standings routers are registered in `api/main.py`, with both UI sections rendered in `ui/app.py`. Add the remaining leaderboard router in `api/leaderboards.py`. Place their UI sections in matching modules under `ui/`. Coordinate edits to the shared entry points through small PRs.
 
 ## Data preparation and agreed fields
 
@@ -260,9 +265,22 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Add player selectors and send the selected IDs through the HTTP client.
 - [x] Display grouped bars and a table for the three per-game statistics.
 - [x] Integrate comparison parameters with the shared cache and validate invalid selections.
-- [ ] Review and explain the 12 comparison API tests and 7 UI tests before presentation.
+- [ ] Personally write and explain at least one comparison feature test before presentation; the existing suite has 12 API cases and 11 UI cases.
 - [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
-- [ ] Obtain teammate review and prepare the live demonstration.
+- [x] Obtain Sebastian's review on PR #1 and address his error-handling feedback.
+- [ ] Obtain follow-up review, merge PR #1, and prepare the live demonstration.
+
+### Sebastian's standings feature checklist
+
+`GET /standings?season=2024-25&conference=East` returns `{"season", "conference", "items": [...]}`. Each item has `team_id`, `team_name`, `conference`, `wins`, `losses`, and a full-precision `win_pct = wins / (wins + losses)`. `conference` accepts `East`, `West`, or `All` and defaults to `All`. Teams are ordered by win percentage, then alphabetically by team name. There is no rank field because tied teams, such as DEN, LAC, and LAL at 50-32, follow a statistical ordering rather than the NBA's official tiebreakers. When any teams share a win percentage, the UI adds a caption saying so. Invalid seasons or conferences return 422, unknown seasons return 404, valid filters without teams return an empty `items` list, and database failures return 503. Responses are cached by season and conference.
+
+- [x] Implement the conference-filtered SQLite query and standings API response.
+- [x] Add season and conference controls and send them through the HTTP client.
+- [x] Display win-percentage bars with a 0.500 reference line and a standings table.
+- [x] Integrate season and conference with the shared cache and validate invalid filters.
+- [ ] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
+- [x] Open [standings PR #2](https://github.com/ChinYasukou/ds3500-final-project/pull/2).
+- [ ] Obtain Zexian's review and prepare the live demonstration.
 
 ### Git collaboration and commit messages
 
@@ -340,8 +358,8 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
-| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py` and `tests/test_comparison_ui.py` cover results, cache behavior, player changes, and failure states | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | Pending |
-| Sebastian Brookes | Pending | Pending | Pending | Pending |
+| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | Sebastian reviewed Nov 30; fixes await recheck |
+| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | Jinghao approved and merged Nov 30 |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
