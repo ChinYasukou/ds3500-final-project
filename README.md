@@ -36,7 +36,7 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 | CSV validation and transactional season import | Included |
 | Shared `/seasons` and `/players` selector APIs | Included |
 | Shared HTTP client and read-only SQLite query helper | Included |
-| Player comparison API, selectors, chart, table, and cache integration | Implemented on `feature/player-comparison`; Sebastian reviewed it and follow-up fixes are ready for recheck |
+| Player comparison API, selectors, chart, table, and cache integration | Reviewed by Sebastian and merged into `main` via PR #1 |
 | Team standings API, conference controls, chart, and table | Reviewed and merged into `main` via PR #2 |
 | Player leaderboard API, controls, and chart | Pending Zexian's implementation |
 | Parameter-aware API response cache with 300-second TTL | Included and connected to selector APIs, ready for feature endpoints |
@@ -44,7 +44,7 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 
 ### Progress checkpoint
 
-Updated Nov 30, 2026. Shared setup and Sebastian's reviewed standings feature are on `main`. The comparison branch includes both features and addresses Sebastian's error-handling feedback; PR #1 remains open for recheck and merge. Zexian's leaderboards remain pending.
+Updated Nov 30, 2026. Shared setup, Sebastian's standings feature, and Jinghao's comparison feature are reviewed and merged into `main`. Zexian's leaderboards remain pending.
 
 | Milestone | Status |
 | --- | --- |
@@ -52,7 +52,7 @@ Updated Nov 30, 2026. Shared setup and Sebastian's reviewed standings feature ar
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Pending |
-| Jinghao's comparison feature and tests | 12 API cases and 11 UI cases; review fixes implemented, awaiting recheck and merge |
+| Jinghao's comparison feature and tests | 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
 | Integrated feature validation and teammate reproduction | Pending |
 | Live demonstration and demo-testing submission | Pending |
 | Final contribution evidence and repository submission | Pending |
@@ -63,7 +63,7 @@ This is 3 of 8 listed milestones completed. These milestones differ in size. Cou
 
 On Nov 25, the shared test suite passed **19 tests**. A temporary independent project directory was used to verify source checksums, regenerate identical cleaned CSVs, import the season twice, run all tests, start FastAPI and Streamlit, call the catalog endpoints over HTTP, and use the Streamlit connection button. The API returned 30 teams and 569 players. Optional restoration from the pinned download URLs and `python -m pip check` also passed.
 
-On Nov 30, the comparison branch was synchronized with `main`, retaining both API routers and both UI sections. Comparison tests cover HTTP 404/422/503 details, timeouts, and non-JSON errors. The combined suite contains 63 passing cases: 19 shared, 23 comparison, and 21 standings. Sebastian's review of PR #1 is recorded; follow-up changes await his recheck. Team reproduction and Zexian's leaderboard implementation remain pending.
+On Nov 30, the comparison branch was synchronized with `main`, retaining both API routers and both UI sections. Comparison tests cover HTTP 404/422/503 details, timeouts, and non-JSON errors. The combined suite contains 63 passing cases: 19 shared, 23 comparison, and 21 standings. Sebastian rechecked the follow-up changes and approved PR #1, which is merged into `main`. Team reproduction and Zexian's leaderboard implementation remain pending.
 
 ## Architecture
 
@@ -259,7 +259,7 @@ Each member must personally write at least one test for their new feature and be
 
 ### Jinghao's comparison feature checklist
 
-The common player catalog, database query helper, HTTP client, and cache are ready to reuse. The comparison API, UI, chart, and automated tests are implemented. Test walkthrough, peer review, and demonstration preparation remain.
+The common player catalog, database query helper, HTTP client, and cache are ready to reuse. The comparison API, UI, chart, and automated tests are implemented. Test walkthrough and demonstration preparation remain.
 
 - [x] Implement the two-player SQLite query and comparison API response.
 - [x] Add player selectors and send the selected IDs through the HTTP client.
@@ -268,7 +268,8 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [ ] Personally write and explain at least one comparison feature test before presentation; the existing suite has 12 API cases and 11 UI cases.
 - [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
 - [x] Obtain Sebastian's review on PR #1 and address his error-handling feedback.
-- [ ] Obtain follow-up review, merge PR #1, and prepare the live demonstration.
+- [x] Obtain [Sebastian's follow-up review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) and merge PR #1.
+- [ ] Prepare the live demonstration.
 
 ### Sebastian's standings feature checklist
 
@@ -359,7 +360,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
-| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | Sebastian reviewed Nov 30; fixes await recheck |
+| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | [Sebastian approved](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) Nov 30 after rechecking fixes |
 | Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | [Jinghao approved](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merged Nov 30 |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
