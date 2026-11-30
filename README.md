@@ -269,7 +269,8 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Display win-percentage bars with a 0.500 reference line and a standings table.
 - [x] Integrate season and conference with the shared cache and validate invalid filters.
 - [ ] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
-- [ ] Open a feature PR, obtain Zexian's review, and prepare the live demonstration.
+- [x] Open [standings PR #2](https://github.com/ChinYasukou/ds3500-final-project/pull/2).
+- [ ] Obtain Zexian's review and prepare the live demonstration.
 
 ### Git collaboration and commit messages
 
@@ -348,7 +349,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Pending | Pending | Pending | Pending |
-| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | Pending | Pending |
+| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | Pending |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
