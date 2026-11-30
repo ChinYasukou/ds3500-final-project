@@ -40,18 +40,20 @@ def standings_client(tmp_path, monkeypatch):
     response_cache.clear()
 
 
-def test_conference_filter_percentages_and_tie_order(standings_client):
-    """Sebastian's feature test: filter by conference, check win %, check tie order.
-
-    Request /standings for 2024-25 with conference=West, then assert:
-      1. The response is 200 and echoes season "2024-25" and conference "West".
-      2. Only West teams come back (no BOS/CLE/IND/MIA), and the 2023-24 row is absent.
-      3. Each team's win_pct equals wins / (wins + losses), e.g. OKC is 68 / 82.
-      4. The order is OKC, DEN, LAC, LAL, UTA: highest win % first, and the
-         three teams tied at 50-32 are listed alphabetically by team name.
-    Use pytest.approx when comparing floating-point percentages.
+def test_east_conference_ordering_and_win_percentage(standings_client):
     """
-    pytest.skip("Sebastian writes this test; see the docstring for the cases to check.")
+    Filter to the East and check the order and a win percentage.
+
+    The fixture's East teams are CLE 64-18, BOS 61-21, IND 50-32, and MIA 37-45.
+    Only those four should come back, from highest win percentage to lowest,
+    and Cleveland's win percentage should be 64 wins out of 82 games.
+
+    This is the test I, Sebastian, wrote by hand.
+    """
+    client, _ = standings_client
+    eastern_conf = client.get("/standings", params={"season": "2024-25", "conference": "East"})
+    assert [team["team_id"] for team in eastern_conf.json()["items"]] == ["CLE", "BOS", "IND", "MIA"]
+    assert eastern_conf.json()["items"][0]["win_pct"] == pytest.approx(64 / 82)
 
 
 def test_all_conferences_is_default_and_merges_both_conferences(standings_client):

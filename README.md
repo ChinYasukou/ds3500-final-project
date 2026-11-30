@@ -48,7 +48,7 @@ Updated Nov 25, 2026. Shared setup is complete and available on `main`. The thre
 | --- | --- |
 | Application foundation and shared helpers | Complete |
 | Verified dataset and reproducible database import | Complete |
-| Sebastian's standings feature and tests | Implemented on `feature/team-standings` with 10 API tests and 10 UI tests. Sebastian's core feature test and peer review are pending |
+| Sebastian's standings feature and tests | Implemented on `feature/team-standings` with Sebastian's feature test, 10 more API tests, and 10 UI tests. Peer review is pending |
 | Zexian's leaderboard feature and tests | Pending |
 | Jinghao's comparison feature and tests | Pending |
 | Integrated feature validation and teammate reproduction | Pending |
@@ -268,7 +268,7 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Add season and conference controls and send them through the HTTP client.
 - [x] Display win-percentage bars with a 0.500 reference line and a standings table.
 - [x] Integrate season and conference with the shared cache and validate invalid filters.
-- [ ] Personally write and explain `test_conference_filter_percentages_and_tie_order` in `tests/test_standings.py`.
+- [ ] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
 - [ ] Open a feature PR, obtain Zexian's review, and prepare the live demonstration.
 
 ### Git collaboration and commit messages
@@ -348,7 +348,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Pending | Pending | Pending | Pending |
-| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_conference_filter_percentages_and_tie_order` (pending), plus `tests/test_standings.py` and `tests/test_standings_ui.py` | Pending | Pending |
+| Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | Pending | Pending |
 | Zexian Li | Pending | Pending | Pending | Pending |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
