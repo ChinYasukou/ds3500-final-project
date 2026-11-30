@@ -65,7 +65,11 @@ def test_standings_page_displays_chart_table_and_tie_note(api_calls):
     page = run_page()
     assert not page.exception
     assert page.radio[0].value == "All"
-    assert len(page.get("vega_lite_chart")) == 1
+    charts = page.get("vega_lite_chart")
+    assert len(charts) == 1
+    layers = json.loads(charts[0].proto.spec)["layer"]
+    labels = [layer for layer in layers if layer["mark"]["type"] == "text"]
+    assert labels[0]["encoding"]["text"] == {"field": "win_pct", "format": ".3f", "type": "quantitative"}
     table = page.dataframe[0].value
     assert list(table.columns) == ["Team", "Conf", "W", "L", "Win %"]
     assert table.iloc[0].tolist() == ["Oklahoma City Thunder", "West", 68, 14, "0.829"]
