@@ -38,26 +38,26 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 | Shared HTTP client and read-only SQLite query helper | Included |
 | Player comparison API, selectors, chart, table, and cache integration | Reviewed by Sebastian and merged into `main` via PR #1 |
 | Team standings API, conference controls, chart, and table | Reviewed and merged into `main` via PR #2 |
-| Player leaderboard API, controls, chart, table, and cache integration | Implemented on `feature/player-leaderboards`; in review through PR #3 |
+| Player leaderboard API, controls, chart, table, and cache integration | Reviewed and merged into `main` via PR #3 |
 | Parameter-aware API response cache with 300-second TTL | Included and connected to selector APIs, ready for feature endpoints |
 | Individual feature tests, peer reviews, and demonstrations | Pending |
 
 ### Progress checkpoint
 
-Updated Dec 1, 2026. Shared setup, Sebastian's standings feature, and Jinghao's comparison feature are reviewed and merged into `main`. Zexian's leaderboards feature is implemented and in review through PR #3.
+Updated Dec 1, 2026. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). Team reproduction, personal test walkthroughs, and presentation/submission work remain.
 
 | Milestone | Status |
 | --- | --- |
 | Application foundation and shared helpers | Complete |
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
-| Zexian's leaderboard feature and tests | 16 API cases and 11 UI cases; review follow-ups addressed in PR #3 |
+| Zexian's leaderboard feature and tests | Complete: 16 API cases and 11 UI cases; reviewed and merged through PR #3 |
 | Jinghao's comparison feature and tests | 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
 | Integrated feature validation and teammate reproduction | Pending |
 | Live demonstration and demo-testing submission | Pending |
 | Final contribution evidence and repository submission | Pending |
 
-This is 3 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
+This is 5 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
 
 ### Shared setup verification
 
@@ -301,7 +301,7 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Integrate season, metric, and minimum games with the shared cache and validate invalid inputs.
 - [ ] Personally write and explain `test_games_threshold_excludes_low_game_scorer_and_orders_top_10` in `tests/test_leaderboards.py` before the presentation.
 - [x] Open [leaderboards PR #3](https://github.com/ChinYasukou/ds3500-final-project/pull/3).
-- [ ] Obtain Jinghao's review and merge into `main`.
+- [x] Obtain Jinghao's review and merge into `main` through PR #3.
 - [ ] Prepare the live demonstration.
 
 ### Git collaboration and commit messages
@@ -382,7 +382,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | [Sebastian approved](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) Nov 30 after rechecking fixes |
 | Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | [Jinghao approved](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merged Nov 30 |
-| Zexian Li | Player leaderboard API, statistic and minimum-games controls, labeled bar chart, and table implemented | `tests/test_leaderboards.py::test_games_threshold_excludes_low_game_scorer_and_orders_top_10` checks the games threshold and top-10 ordering, plus `tests/test_leaderboards.py` and `tests/test_leaderboards_ui.py` | [#3](https://github.com/ChinYasukou/ds3500-final-project/pull/3) | Jinghao reviewed PR #3; API error-detail tests and documentation follow-ups addressed; merge pending |
+| Zexian Li | Player leaderboard API, statistic and minimum-games controls, labeled bar chart, and table implemented | `tests/test_leaderboards.py::test_games_threshold_excludes_low_game_scorer_and_orders_top_10` checks the games threshold and top-10 ordering, plus `tests/test_leaderboards.py` and `tests/test_leaderboards_ui.py` | [#3](https://github.com/ChinYasukou/ds3500-final-project/pull/3) | Jinghao reviewed PR #3; follow-ups addressed and merged Dec 1 |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
 - [ ] Streamlit uses HTTP to request API analysis and displays returned results.
