@@ -64,13 +64,15 @@ This is 5 of 8 listed milestones completed. These milestones differ in size. Cou
 
 ### Verification and remaining work
 
-The merged application passed **90 test cases** on Dec 1, 2026: 19 shared infrastructure/data/cache cases, 23 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
+The merged application passed **95 test cases** on Dec 1, 2026: 24 shared infrastructure/data/cache/logging cases, 23 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
 
 Live checks rendered all three sections together and verified player selection, conference filtering, and leaderboard metric/threshold changes. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83; the UI slider intentionally stops at 82 for this regular-season snapshot. Comparison and leaderboard errors show HTTP status and API details, with a safe fallback for non-JSON responses. The initial shared setup was also checked in a separate project directory for checksums, repeatable imports, and service startup.
 
 | Remaining action | Owner | Status |
 | --- | --- | --- |
-| Personally write and explain a comparison test | Jinghao | Open; existing automated tests do not replace this requirement |
+| Application logging and saved test results | Jinghao coordinates shared setup | Complete: request/file/cache logging verified; JUnit report generated locally |
+| Comparison speaking draft and rehearsal guide | Jinghao | Prepared in `docs/jinghao-demo.md`; rehearsal not yet completed |
+| Personally write and explain a comparison test | Jinghao | Open; exercise prepared, existing automated tests do not replace this requirement |
 | Confirm and explain the personal leaderboard test | Zexian | Open |
 | Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
 | Progress Report | Jinghao coordinates the team submission | Form prepared in Chrome; submission has not been verified |
@@ -109,7 +111,7 @@ python -m scripts.import_data
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **30 teams and 569 players**. The current suite should report **90 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **30 teams and 569 players**. The current suite should report **95 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -206,6 +208,31 @@ Relative database paths resolve from the working directory. See data preparation
 | `python3.14` is not found | Install Python 3.14 or check whether `python3 --version` already matches |
 | Changes are missing from the page | Check `git branch --show-current`, pull the latest `main` with a clean working tree, and restart the services |
 
+## Application logs and saved test results
+
+FastAPI startup configures timestamped application logs in the terminal and in `logs/nba.log`. Each request records its method, route path, status, and elapsed milliseconds. Database failures are warnings; unexpected request failures record their exception type and still return the original error behavior. Query values, request bodies, and cache keys are omitted from these application logs. Uvicorn also produces its own access logs separately.
+
+The file rotates at about 1 MB with three backups. `logs/` is ignored by Git, including test reports. Change `NBA_LOG_DIR` before starting FastAPI to choose another directory. Set `NBA_LOG_LEVEL=DEBUG` to include `cache_hit`, `cache_miss`, and `cache_expired` events; the default is `INFO`.
+
+```bash
+# Run from the repository root after starting FastAPI.
+tail -f logs/nba.log
+```
+
+Stop following logs with Ctrl+C; this does not stop FastAPI in its separate terminal. On Windows, use `Get-Content logs/nba.log -Wait`. For debug cache events on macOS/Linux:
+
+```bash
+NBA_LOG_LEVEL=DEBUG python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Save machine-readable test results locally with:
+
+```bash
+python -m pytest -q --junitxml=logs/test-results.xml
+```
+
+On Dec 1, this command passed all **95 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
+
 ## Repository layout
 
 ```text
@@ -237,12 +264,15 @@ tests/
   test_foundation.py      Schema, readiness, and UI failure checks
   test_shared_data.py     Validation, repeat imports, rollback, and snapshot checks
   test_shared_api.py      Selectors, cache hits, expiration, capacity, and concurrency
+  test_logging.py         File output, request errors, cache events, and query omission
   test_comparison.py      Comparison results, validation, SQL binding, and caching
   test_comparison_ui.py   Player selection, displayed values, chart, and failure states
   test_leaderboards.py    Games threshold, top-10 ordering, tie-breaks, validation, and caching
   test_leaderboards_ui.py Leaderboard controls, chart, table, and error states
   test_standings.py       Conference filtering, win percentage, tie order, validation, and caching
   test_standings_ui.py    Conference changes, displayed values, tie note, and failure states
+docs/
+  jinghao-demo.md          Feature walkthrough, rehearsal notes, and personal test exercise
 requirements.txt          Pinned Python dependencies
 ```
 
@@ -370,7 +400,8 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
 - [x] Obtain Sebastian's review on PR #1 and address his error-handling feedback.
 - [x] Obtain [Sebastian's follow-up review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) and merge PR #1.
-- [ ] Prepare the live demonstration.
+- [x] Prepare a written comparison walkthrough and rehearsal guide.
+- [ ] Rehearse the live demonstration.
 
 ### Sebastian's standings feature checklist
 
@@ -450,7 +481,7 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 | --- | --- | --- |
 | Nov 25–27 | Pull the shared setup from main, confirm assignments and API fields | All three |
 | Nov 28–30 | Reproduce the shared setup and implement individual feature queries and tests | Each member owns their feature |
-| Dec 1 | All three features merged; 90 test cases passed | Completed by the team |
+| Dec 1 | All three features merged; 95 test cases passed | Completed by the team |
 | Dec 2–3 | Independent teammate reproduction, personal test walkthroughs, and rehearsal preparation | All three, Jinghao coordinates |
 | **Dec 4** | **Progress Report, 100 points.** One team form with submitter details, member names, and a publicly accessible repository link; prepared, submission unverified | Jinghao proposed submitter, all review |
 | Dec 5–6 | Clean-environment setup and presentation rehearsal on the actual demo computer | All three |
@@ -460,6 +491,8 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 | **Dec 14** | **Peer Evaluation, 800 default points.** Follow the overview's confidential reporting process for contribution or collaboration concerns | Each member |
 
 The Team Formation Survey was due Nov 20 and is worth 100 points. Overall project milestones total 1,600 points. Canvas provides the actual submission forms and assigned presentation schedule. Prepare for the earlier Dec 8 presentation until the schedule is confirmed.
+
+Jinghao's [feature walkthrough and rehearsal notes](docs/jinghao-demo.md) include an English speaking draft, code references, and an unfinished personal test exercise. The draft is prepared; personal completion and rehearsal remain open.
 
 ### Presentation run-through
 

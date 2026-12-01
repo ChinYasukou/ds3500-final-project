@@ -227,3 +227,6 @@ __marimo__/
 KICKOFF.local.md
 data/*.sqlite3*
 data/raw/
+
+# Local application logs and test reports
+logs/

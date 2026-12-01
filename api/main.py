@@ -1,5 +1,7 @@
 """NBA dashboard API entry point. Feature routers extend the shared catalog."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from api.catalog import router as catalog_router
@@ -7,8 +9,16 @@ from api.comparison import router as comparison_router
 from api.leaderboards import router as leaderboards_router
 from api.standings import router as standings_router
 from api.storage import fetch_rows
+from api.logging_setup import configure_logging, log_request
 
-app = FastAPI(title="NBA Interactive Dashboard", version="0.2.0")
+@asynccontextmanager
+async def lifespan(app):
+    configure_logging()
+    yield
+
+
+app = FastAPI(title="NBA Interactive Dashboard", version="0.2.0", lifespan=lifespan)
+app.middleware("http")(log_request)
 app.include_router(catalog_router)
 app.include_router(comparison_router)
 app.include_router(leaderboards_router)

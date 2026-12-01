@@ -30,7 +30,7 @@ def fetch_rows(query: str, parameters: tuple = ()) -> list[dict]:
             connection.row_factory = sqlite3.Row
             return [dict(row) for row in connection.execute(query, parameters).fetchall()]
     except sqlite3.Error as error:
-        logging.getLogger(__name__).warning("Database query failed: %s", error)
+        logging.getLogger("nba_dashboard.storage").warning("Database query failed: %s", error)
         raise HTTPException(
             status_code=503,
             detail="Database unavailable. Run python -m scripts.import_data and check NBA_DB_PATH.",

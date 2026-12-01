@@ -1,10 +1,15 @@
 """Bounded, thread-safe TTL cache for successful API responses."""
 
+import logging
+
 from copy import deepcopy
 from threading import RLock
 from time import monotonic
 
 from api.storage import database_path
+
+
+logger = logging.getLogger("nba_dashboard.cache")
 
 
 class ResponseCache:
@@ -22,7 +27,9 @@ class ResponseCache:
             now = self.clock()
             entry = self.entries.get(key)
             if entry is not None and entry[0] > now:
+                logger.debug("cache_hit")
                 return deepcopy(entry[1])
+            logger.debug("cache_expired" if entry is not None else "cache_miss")
             # A failed calculation never creates or replaces a cached response.
             result = calculate()
             expired = [key for key, (expires, _) in self.entries.items() if expires <= self.clock()]
