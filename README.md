@@ -38,20 +38,20 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 | Shared HTTP client and read-only SQLite query helper | Included |
 | Player comparison API, selectors, chart, table, and cache integration | Reviewed by Sebastian and merged into `main` via PR #1 |
 | Team standings API, conference controls, chart, and table | Reviewed and merged into `main` via PR #2 |
-| Player leaderboard API, controls, and chart | Pending Zexian's implementation |
+| Player leaderboard API, controls, chart, table, and cache integration | Implemented on `feature/player-leaderboards`; in review through PR #3 |
 | Parameter-aware API response cache with 300-second TTL | Included and connected to selector APIs, ready for feature endpoints |
 | Individual feature tests, peer reviews, and demonstrations | Pending |
 
 ### Progress checkpoint
 
-Updated Nov 30, 2026. Shared setup, Sebastian's standings feature, and Jinghao's comparison feature are reviewed and merged into `main`. Zexian's leaderboards remain pending.
+Updated Dec 1, 2026. Shared setup, Sebastian's standings feature, and Jinghao's comparison feature are reviewed and merged into `main`. Zexian's leaderboards feature is implemented and in review through PR #3.
 
 | Milestone | Status |
 | --- | --- |
 | Application foundation and shared helpers | Complete |
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
-| Zexian's leaderboard feature and tests | Pending |
+| Zexian's leaderboard feature and tests | 16 API cases and 11 UI cases; review follow-ups addressed in PR #3 |
 | Jinghao's comparison feature and tests | 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
 | Integrated feature validation and teammate reproduction | Pending |
 | Live demonstration and demo-testing submission | Pending |
@@ -63,7 +63,9 @@ This is 3 of 8 listed milestones completed. These milestones differ in size. Cou
 
 On Nov 25, the shared test suite passed **19 tests**. A temporary independent project directory was used to verify source checksums, regenerate identical cleaned CSVs, import the season twice, run all tests, start FastAPI and Streamlit, call the catalog endpoints over HTTP, and use the Streamlit connection button. The API returned 30 teams and 569 players. Optional restoration from the pinned download URLs and `python -m pip check` also passed.
 
-On Nov 30, the comparison branch was synchronized with `main`, retaining both API routers and both UI sections. Comparison tests cover HTTP 404/422/503 details, timeouts, and non-JSON errors. The combined suite contains 63 passing cases: 19 shared, 23 comparison, and 21 standings. Sebastian rechecked the follow-up changes and approved PR #1, which is merged into `main`. Team reproduction and Zexian's leaderboard implementation remain pending.
+On Nov 30, the comparison branch was synchronized with `main`, retaining both API routers and both UI sections. Comparison tests cover HTTP 404/422/503 details, timeouts, and non-JSON errors. The combined suite contains 63 passing cases: 19 shared, 23 comparison, and 21 standings. Sebastian rechecked the follow-up changes and approved PR #1, which is merged into `main`. Team reproduction remains pending; the leaderboard implementation is described in the Dec 1 checkpoint below.
+
+On Dec 1, the leaderboard branch was created from the merged `main` and registers the third API router and UI section. The combined suite contains 90 passing cases: 63 existing and 27 leaderboard (16 API and 11 UI).
 
 ## Architecture
 
@@ -105,7 +107,7 @@ source .venv/bin/activate
 python -m streamlit run ui/app.py
 ```
 
-Open Streamlit at <http://localhost:8501>. The comparison section initially shows LeBron James and Stephen Curry. Choose different players to update the grouped chart and table; the second selector excludes the first player. The standings section shows all 30 teams, with East and West filters for the win-percentage chart and table. Expand **Connection status** to check the API and database (30 teams and 569 players after import). FastAPI documentation is at <http://127.0.0.1:8000/docs>.
+Open Streamlit at <http://localhost:8501>. The comparison section initially shows LeBron James and Stephen Curry. Choose different players to update the grouped chart and table; the second selector excludes the first player. The standings section shows all 30 teams, with East and West filters for the win-percentage chart and table. The leaderboard section offers points, rebounds, or assists per game and a minimum-games slider (1–82, default 20), displaying up to 10 players. Expand **Connection status** to check the API and database (30 teams and 569 players after import). FastAPI documentation is at <http://127.0.0.1:8000/docs>.
 
 Optional environment variables are `NBA_DB_PATH` for the SQLite file and `NBA_API_URL` for the API base URL. Defaults are `data/nba.sqlite3` and `http://127.0.0.1:8000`. Set the same `NBA_DB_PATH` in initialization and API terminals. Relative database paths resolve from the working directory.
 
@@ -116,6 +118,7 @@ api/
   main.py                 FastAPI entry point and readiness endpoint
   catalog.py              Shared season and player-selector endpoints
   comparison.py           Cached two-player season comparison endpoint
+  leaderboards.py         Cached top-10 players for one statistic after a games filter
   standings.py            Cached conference standings ordered by win percentage
   storage.py              SQLite initialization and read-only SQL helper
   cache.py                Shared bounded TTL response cache
@@ -123,6 +126,7 @@ api/
 ui/
   app.py                  Streamlit entry point and connection diagnostics
   comparison.py           Player selectors, grouped bars, and statistics table
+  leaderboards.py         Statistic picker, games slider, labeled bars, and leaderboard table
   standings.py            Conference filter, win-percentage bars, and standings table
   api_client.py           Shared HTTP JSON client with timeout
 scripts/
@@ -140,12 +144,14 @@ tests/
   test_shared_api.py      Selectors, cache hits, expiration, capacity, and concurrency
   test_comparison.py      Comparison results, validation, SQL binding, and caching
   test_comparison_ui.py   Player selection, displayed values, chart, and failure states
+  test_leaderboards.py    Games threshold, top-10 ordering, tie-breaks, validation, and caching
+  test_leaderboards_ui.py Leaderboard controls, chart, table, and error states
   test_standings.py       Conference filtering, win percentage, tie order, validation, and caching
   test_standings_ui.py    Conference changes, displayed values, tie note, and failure states
 requirements.txt          Pinned Python dependencies
 ```
 
-The comparison and standings routers are registered in `api/main.py`, with both UI sections rendered in `ui/app.py`. Add the remaining leaderboard router in `api/leaderboards.py`. Place their UI sections in matching modules under `ui/`. Coordinate edits to the shared entry points through small PRs.
+The comparison, leaderboard, and standings routers are registered in `api/main.py`, with all three UI sections rendered in `ui/app.py`. Place their UI sections in matching modules under `ui/`. Coordinate edits to the shared entry points through small PRs.
 
 ## Data preparation and agreed fields
 
@@ -192,12 +198,12 @@ The import also accepts `--database PATH` or the shared `NBA_DB_PATH` environmen
 
 ## Feature API contracts and acceptance checks
 
-The comparison and standings endpoints are implemented. Leaderboards remain planned. Agree on their JSON fields before implementing the UI.
+The comparison, leaderboard, and standings endpoints are implemented. Agree on any JSON field changes before updating the UI.
 
 | Feature | Planned request | Response content | Acceptance checks |
 | --- | --- | --- | --- |
 | Standings | `GET /standings?season=2024-25&conference=East` | Season, selected conference, ordered teams with wins, losses, and win percentage | Filter correctly, calculate percentages correctly, order descending by percentage, break ties by team name. Describe this as statistical ordering when ties occur. |
-| Leaderboards | `GET /leaderboards?season=2024-25&metric=points_per_game&min_games=20` | Season, metric, threshold, top 10 player IDs, names, games, and metric values | Whitelist the three metrics, apply games threshold before ranking, sort descending with player ID as a tie-breaker. |
+| Leaderboards | `GET /leaderboards?season=2024-25&metric=points_per_game&min_games=20` | `season`, `metric`, `min_games`, and an `items` array of up to 10 players with `player_id`, `player_name`, `games_played`, and the selected metric | Whitelist the three metrics, apply games threshold before ranking, sort descending with player ID as a tie-breaker. |
 | Comparison | `GET /comparison?season=2024-25&player_a=ID_A&player_b=ID_B` | `season` and a `players` array in the requested A/B order, with IDs, names, games played, and the three per-game metrics | Return the selected players' values, reject duplicate selections, and report unknown player IDs. |
 
 Shared selectors are implemented. `GET /seasons` returns `{"items": ["2024-25"]}`. `GET /players?season=2024-25` returns `{"season": "2024-25", "items": [{"player_id": "...", "player_name": "..."}]}` with names ordered alphabetically. Use these IDs in the comparison request. Missing or malformed season parameters produce 422 and unknown seasons produce 404. Database failures produce 503.
@@ -210,7 +216,7 @@ Use FastAPI validation for invalid choices, invalid numbers, and malformed reque
 
 ## Shared API caching
 
-`api/cache.py` implements a thread-safe, process-local response cache with a **300-second TTL** and a maximum of **256 entries**. `/seasons`, `/players`, and `/comparison` use it. The remaining feature owners should connect their endpoints to the same helper after validating and defaulting request parameters.
+`api/cache.py` implements a thread-safe, process-local response cache with a **300-second TTL** and a maximum of **256 entries**. `/seasons`, `/players`, `/comparison`, `/standings`, and `/leaderboards` use it after request validation and default handling.
 
 ```python
 from api.cache import query_cache_key, response_cache
@@ -282,6 +288,20 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
 - [x] Open [standings PR #2](https://github.com/ChinYasukou/ds3500-final-project/pull/2).
 - [x] Obtain [Jinghao's review](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merge into `main`.
+- [ ] Prepare the live demonstration.
+
+### Zexian's leaderboards feature checklist
+
+`GET /leaderboards?season=2024-25&metric=points_per_game&min_games=20` returns `{"season", "metric", "min_games", "items": [...]}`. Each item has `player_id`, `player_name`, `games_played`, and the full-precision value of the selected metric under its own name, such as `points_per_game`. `metric` accepts `points_per_game`, `rebounds_per_game`, or `assists_per_game` and defaults to `points_per_game`. `min_games` must be at least 1 and defaults to 20. The games filter runs before ranking, so a high average from only a few games cannot take a top-10 spot. Players are ordered by the selected metric from highest to lowest, then by `player_id`, and only the top 10 are returned. Invalid seasons, metrics, or thresholds return 422, unknown seasons return 404, valid filters without players return an empty `items` list, and database failures return 503. Responses are cached by season, metric, and minimum games.
+
+- [x] Review the prepared player data and import rules: 569 players, no missing values or duplicate IDs, SQLite matches `data/processed/players.csv`, and every per-game value equals the season total divided by games played.
+- [x] Implement the games-filtered SQLite query and leaderboard API response.
+- [x] Add season, statistic, and minimum games controls and send them through the HTTP client.
+- [x] Display a labeled top-10 bar chart and a leaderboard table.
+- [x] Integrate season, metric, and minimum games with the shared cache and validate invalid inputs.
+- [ ] Personally write and explain `test_games_threshold_excludes_low_game_scorer_and_orders_top_10` in `tests/test_leaderboards.py` before the presentation.
+- [x] Open [leaderboards PR #3](https://github.com/ChinYasukou/ds3500-final-project/pull/3).
+- [ ] Obtain Jinghao's review and merge into `main`.
 - [ ] Prepare the live demonstration.
 
 ### Git collaboration and commit messages
@@ -362,7 +382,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | [Sebastian approved](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) Nov 30 after rechecking fixes |
 | Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | [Jinghao approved](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merged Nov 30 |
-| Zexian Li | Pending | Pending | Pending | Pending |
+| Zexian Li | Player leaderboard API, statistic and minimum-games controls, labeled bar chart, and table implemented | `tests/test_leaderboards.py::test_games_threshold_excludes_low_game_scorer_and_orders_top_10` checks the games threshold and top-10 ordering, plus `tests/test_leaderboards.py` and `tests/test_leaderboards_ui.py` | [#3](https://github.com/ChinYasukou/ds3500-final-project/pull/3) | Jinghao reviewed PR #3; API error-detail tests and documentation follow-ups addressed; merge pending |
 
 - [ ] Three new features beyond MPs 1–3 are implemented in one application.
 - [ ] Streamlit uses HTTP to request API analysis and displays returned results.
@@ -377,3 +397,5 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [ ] Demo Testing, presentation, and final repository submissions are completed.
 
 Project requirements are based on the course's **Final Project Overview**, updated Nov 23, 2026. The PDF is distributed through the course. Confirm subsequent changes and submission details in Canvas.
+
+Review follow-up (Dec 1): leaderboard HTTP errors display the status and API detail, including validation messages, with a safe fallback for non-JSON responses. All 90 tests pass. Live checks verified all three metrics at minimum-games thresholds 1, 20, 70, 82, and 83, and all three dashboard sections rendered together. Team reproduction and personal test walkthroughs remain open.
