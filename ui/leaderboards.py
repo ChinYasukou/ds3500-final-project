@@ -87,10 +87,24 @@ def render_leaderboards() -> None:
     except requests.Timeout:
         st.error("The leaderboard request timed out. Check that the API is running, then refresh the page.")
     except requests.HTTPError as error:
-        st.error(
-            f"The API rejected the leaderboard request (HTTP {error.response.status_code}). "
-            "Re-import the shared dataset or check the API logs, then refresh the page."
-        )
+        response = error.response
+        status = response.status_code if response is not None else "unknown"
+        detail = "No error details were returned."
+        if response is not None:
+            try:
+                payload = response.json()
+                api_detail = payload.get("detail") if isinstance(payload, dict) else None
+                if isinstance(api_detail, str) and api_detail:
+                    detail = api_detail
+                elif isinstance(api_detail, list):
+                    messages = [
+                        str(item["msg"]) for item in api_detail
+                        if isinstance(item, dict) and item.get("msg")
+                    ]
+                    detail = "; ".join(messages) or detail
+            except ValueError:
+                pass
+        st.error(f"The API rejected the leaderboard request (HTTP {status}). {detail}")
     except requests.RequestException:
         st.error("Could not load the player leaderboard. Check that the API is running, then refresh the page.")
     except (KeyError, TypeError, ValueError):

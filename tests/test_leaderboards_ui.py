@@ -137,19 +137,25 @@ def test_leaderboard_page_handles_connection_problems(monkeypatch, failure, mess
     assert not page.dataframe
 
 
-@pytest.mark.parametrize("status", [404, 422, 503])
-def test_leaderboard_page_reports_api_errors(api_calls, monkeypatch, status):
+@pytest.mark.parametrize("status, detail, expected", [
+    (404, "Season not found", "Season not found"),
+    (422, [{"loc": ["query", "min_games"], "msg": "Must be at least 1"}], "Must be at least 1"),
+    (503, "Database unavailable", "Database unavailable"),
+])
+def test_leaderboard_page_reports_api_errors(api_calls, monkeypatch, status, detail, expected):
     get = requests.get
 
     def failing_leaderboards(url, **kwargs):
         if urlparse(url).path == "/leaderboards":
-            return response_for({"detail": "error"}, status=status)
+            return response_for({"detail": detail}, status=status)
         return get(url, **kwargs)
 
     monkeypatch.setattr(requests, "get", failing_leaderboards)
     page = run_page()
     assert not page.exception
     assert f"rejected the leaderboard request (HTTP {status})" in page.error[0].value
+    assert expected in page.error[0].value
+    assert "Re-import" not in page.error[0].value
     assert not page.dataframe
 
 
@@ -163,3 +169,15 @@ def test_leaderboard_page_reports_unexpected_response(monkeypatch):
     page = run_page()
     assert not page.exception
     assert "unexpected leaderboard data" in page.error[0].value
+
+
+def test_leaderboard_page_handles_non_json_http_error(monkeypatch):
+    response = requests.Response()
+    response.status_code = 502
+    response._content = b"<html>Bad gateway</html>"
+    monkeypatch.setattr(requests, "get", lambda *args, **kwargs: response)
+    page = run_page()
+    assert not page.exception
+    assert "HTTP 502" in page.error[0].value
+    assert "No error details were returned" in page.error[0].value
+    assert "<html>" not in page.error[0].value
