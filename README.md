@@ -56,7 +56,7 @@ Updated Dec 1, 2026. Shared setup and all three features are reviewed and merged
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Complete: 16 API cases and 11 UI cases; reviewed and merged through PR #3 |
 | Jinghao's comparison feature and tests | Complete: 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
-| Integrated feature validation and teammate reproduction | Local integration checks passed; independent teammate reproduction remains open |
+| Integrated feature validation and teammate reproduction | Latest main verified with an isolated import, all three charts/filters, and persisted logs; independent teammate reproduction remains open |
 | Live demonstration and demo-testing submission | Pending |
 | Final contribution evidence and repository submission | Pending |
 
@@ -75,7 +75,7 @@ Live checks rendered all three sections together and verified player selection, 
 | Personally write and explain a comparison test | Jinghao | Open; exercise prepared, existing automated tests do not replace this requirement |
 | Confirm and explain the personal leaderboard test | Zexian | Open |
 | Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
-| Progress Report | Jinghao coordinates the team submission | Form prepared in Chrome; submission has not been verified |
+| Progress Report | Jinghao coordinates the team submission | Complete: Google Forms receipt verified for Dec 1, 2026 at 3:41 p.m. Eastern; submitted names and repository link checked |
 | Confirm presentation date/time limit and rehearse individual segments | All members | Open; check Canvas |
 | Demo Testing, final repository submission, and individual peer evaluations | Owners in the timeline below | Open |
 
@@ -483,9 +483,9 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 | Nov 28–30 | Reproduce the shared setup and implement individual feature queries and tests | Each member owns their feature |
 | Dec 1 | All three features merged; 95 test cases passed | Completed by the team |
 | Dec 2–3 | Independent teammate reproduction, personal test walkthroughs, and rehearsal preparation | All three, Jinghao coordinates |
-| **Dec 4** | **Progress Report, 100 points.** One team form with submitter details, member names, and a publicly accessible repository link; prepared, submission unverified | Jinghao proposed submitter, all review |
+| **Dec 4** | **Progress Report, 100 points.** One team form with submitter details, member names, and a publicly accessible repository link; submitted Dec 1; receipt and repository link verified | Jinghao proposed submitter, all review |
 | Dec 5–6 | Clean-environment setup and presentation rehearsal on the actual demo computer | All three |
-| **Dec 7 or Dec 10** | **Demo Testing, 50 points.** One team form on the day before the assigned presentation | Jinghao proposed submitter, all test |
+| **Day before the assigned presentation** | **Demo Testing, 50 points.** Canvas currently opens the assignment Dec 4 at 10 a.m. and lists Dec 11 at 5 p.m.; confirm the assigned presentation and any earlier testing deadline when it opens | Jinghao coordinates, all test |
 | **Dec 8 or Dec 11** | **Live presentation, 250 points.** Each member demonstrates their own feature | All three |
 | **Dec 14** | **Final Deliverable, 300 points.** Push final code and submit one accessible GitHub repository link | Jinghao proposed submitter, all verify |
 | **Dec 14** | **Peer Evaluation, 800 default points.** Follow the overview's confidential reporting process for contribution or collaboration concerns | Each member |
@@ -523,6 +523,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [x] README contains verified data attribution, download/import, setup, launch, and test instructions.
 - [x] Contribution table links actual features, tests, PRs, and reviews.
 - [ ] A teammate reproduces the application on the presentation computer.
+- [x] Progress Report submitted; Google Forms receipt verified Dec 1 at 3:41 p.m. Eastern.
 - [ ] Demo Testing, presentation, and final repository submissions are completed.
 
 Project requirements are based on the course's **Final Project Overview**, updated Nov 23, 2026. The PDF is distributed through the course. Confirm subsequent changes and submission details in Canvas.
