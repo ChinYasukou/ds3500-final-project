@@ -118,6 +118,7 @@ api/
   main.py                 FastAPI entry point and readiness endpoint
   catalog.py              Shared season and player-selector endpoints
   comparison.py           Cached two-player season comparison endpoint
+  leaderboards.py         Cached top-10 players for one statistic after a games filter
   standings.py            Cached conference standings ordered by win percentage
   storage.py              SQLite initialization and read-only SQL helper
   cache.py                Shared bounded TTL response cache
@@ -125,6 +126,7 @@ api/
 ui/
   app.py                  Streamlit entry point and connection diagnostics
   comparison.py           Player selectors, grouped bars, and statistics table
+  leaderboards.py         Statistic picker, games slider, labeled bars, and leaderboard table
   standings.py            Conference filter, win-percentage bars, and standings table
   api_client.py           Shared HTTP JSON client with timeout
 scripts/
@@ -142,6 +144,8 @@ tests/
   test_shared_api.py      Selectors, cache hits, expiration, capacity, and concurrency
   test_comparison.py      Comparison results, validation, SQL binding, and caching
   test_comparison_ui.py   Player selection, displayed values, chart, and failure states
+  test_leaderboards.py    Games threshold, top-10 ordering, tie-breaks, validation, and caching
+  test_leaderboards_ui.py Leaderboard controls, chart, table, and error states
   test_standings.py       Conference filtering, win percentage, tie order, validation, and caching
   test_standings_ui.py    Conference changes, displayed values, tie note, and failure states
 requirements.txt          Pinned Python dependencies
