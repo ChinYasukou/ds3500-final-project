@@ -12,7 +12,7 @@ All three assigned features are implemented and merged into `main`. Each member 
 
 | Member | New feature | User action and useful result | Feature branch | Peer reviewer |
 | --- | --- | --- | --- | --- |
-| Jinghao Shen | Player comparison | Select two players and compare points, rebounds, and assists per game in grouped bars and a table. | `feature/player-comparison` | Sebastian |
+| Jinghao Shen | Player comparison | Select two players and compare points, rebounds, and assists per game in grouped bars and a table. | `feature/player-comparison` | Sebastian, Zexian |
 | Sebastian Brookes | Team standings | Select East, West, or all teams and view wins, losses, win percentage, and a win-percentage bar chart. | `feature/team-standings` | Jinghao |
 | Zexian Li | Player leaderboards | Select points, rebounds, or assists per game and a minimum games played threshold to view the top 10 players. | `feature/player-leaderboards` | Jinghao |
 
