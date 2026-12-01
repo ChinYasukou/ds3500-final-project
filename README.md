@@ -4,26 +4,28 @@ DS3500 final project · Team 29 · Interactive Visualization track
 
 An application for basketball fans to explore team records, find player statistical leaders, and compare two players in one completed NBA regular season.
 
+[Setup and launch](#run-the-application-locally) · [Progress and remaining work](#verification-and-remaining-work) · [Troubleshooting](#troubleshooting) · [Contribution evidence](#final-handoff-checklist-and-contribution-evidence)
+
 ## Team responsibilities
 
-The NBA visualization topic is selected. The assignments below are proposed by Jinghao for team confirmation. Each member owns their feature's API query, Streamlit interaction and chart, input validation, tests, documentation, and live demonstration.
+All three assigned features are implemented and merged into `main`. Each member owns their feature's API query, Streamlit interaction and chart, input validation, tests, documentation, and live demonstration.
 
-| Member | New feature | User action and useful result | Suggested feature branch | Peer reviewer |
+| Member | New feature | User action and useful result | Feature branch | Peer reviewer |
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Player comparison | Select two players and compare points, rebounds, and assists per game in grouped bars and a table. | `feature/player-comparison` | Sebastian |
 | Sebastian Brookes | Team standings | Select East, West, or all teams and view wins, losses, win percentage, and a win-percentage bar chart. | `feature/team-standings` | Jinghao |
 | Zexian Li | Player leaderboards | Select points, rebounds, or assists per game and a minimum games played threshold to view the top 10 players. | `feature/player-leaderboards` | Jinghao |
 
-Shared preparation is available on `main`. Everyone can pull it before starting their own feature branch. The follow-up responsibilities are as follows.
+The shared setup and integrated application are available on `main`. Pull the latest `main` before running the application or starting follow-up work.
 
 - Jinghao maintains the application shell and shared cache, and coordinates feature integration and the submission checklist.
-- Sebastian reviews the prepared team records and conference mapping, then implements and explains the standings feature.
-- Zexian reviews the prepared player data and import rules, then implements and explains the leaderboards feature. The shared importer is already available for everyone to use.
+- Sebastian owns the standings feature and explains its conference filters, win percentages, tie ordering, and tests during the demonstration.
+- Zexian owns the leaderboard feature and explains metric selection, the minimum-games filter, ranking, and his feature test.
 - All three review a teammate's PR, run the application locally, and write their own feature test. Shared setup work is tracked separately from individual new features.
 
 ## Scope and current status
 
-The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 2026. The repository includes the original snapshots and cleaned CSVs for **30 teams and 569 players**. Each teammate can rebuild SQLite from the committed files without a network request. The assignments above remain proposals for the team to confirm.
+The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 2026. The repository includes the original snapshots and cleaned CSVs for **30 teams and 569 players**. Each teammate can rebuild SQLite from the committed files without a network request.
 
 | Component | Status |
 | --- | --- |
@@ -39,8 +41,9 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 | Player comparison API, selectors, chart, table, and cache integration | Reviewed by Sebastian and merged into `main` via PR #1 |
 | Team standings API, conference controls, chart, and table | Reviewed and merged into `main` via PR #2 |
 | Player leaderboard API, controls, chart, table, and cache integration | Reviewed and merged into `main` via PR #3 |
-| Parameter-aware API response cache with 300-second TTL | Included and connected to selector APIs, ready for feature endpoints |
-| Individual feature tests, peer reviews, and demonstrations | Pending |
+| Parameter-aware API response cache with 300-second TTL | Used by both selector endpoints and all three analysis endpoints |
+| Automated feature tests and peer review | Implemented; review links appear in the contribution table |
+| Personal test authorship/explanation and live demonstrations | Member confirmation and rehearsal remain open |
 
 ### Progress checkpoint
 
@@ -52,20 +55,27 @@ Updated Dec 1, 2026. Shared setup and all three features are reviewed and merged
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Complete: 16 API cases and 11 UI cases; reviewed and merged through PR #3 |
-| Jinghao's comparison feature and tests | 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
-| Integrated feature validation and teammate reproduction | Pending |
+| Jinghao's comparison feature and tests | Complete: 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
+| Integrated feature validation and teammate reproduction | Local integration checks passed; independent teammate reproduction remains open |
 | Live demonstration and demo-testing submission | Pending |
 | Final contribution evidence and repository submission | Pending |
 
 This is 5 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
 
-### Shared setup verification
+### Verification and remaining work
 
-On Nov 25, the shared test suite passed **19 tests**. A temporary independent project directory was used to verify source checksums, regenerate identical cleaned CSVs, import the season twice, run all tests, start FastAPI and Streamlit, call the catalog endpoints over HTTP, and use the Streamlit connection button. The API returned 30 teams and 569 players. Optional restoration from the pinned download URLs and `python -m pip check` also passed.
+The merged application passed **90 test cases** on Dec 1, 2026: 19 shared infrastructure/data/cache cases, 23 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
 
-On Nov 30, the comparison branch was synchronized with `main`, retaining both API routers and both UI sections. Comparison tests cover HTTP 404/422/503 details, timeouts, and non-JSON errors. The combined suite contains 63 passing cases: 19 shared, 23 comparison, and 21 standings. Sebastian rechecked the follow-up changes and approved PR #1, which is merged into `main`. Team reproduction remains pending; the leaderboard implementation is described in the Dec 1 checkpoint below.
+Live checks rendered all three sections together and verified player selection, conference filtering, and leaderboard metric/threshold changes. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83; the UI slider intentionally stops at 82 for this regular-season snapshot. Comparison and leaderboard errors show HTTP status and API details, with a safe fallback for non-JSON responses. The initial shared setup was also checked in a separate project directory for checksums, repeatable imports, and service startup.
 
-On Dec 1, the leaderboard branch was created from the merged `main` and registers the third API router and UI section. The combined suite contains 90 passing cases: 63 existing and 27 leaderboard (16 API and 11 UI).
+| Remaining action | Owner | Status |
+| --- | --- | --- |
+| Personally write and explain a comparison test | Jinghao | Open; existing automated tests do not replace this requirement |
+| Confirm and explain the personal leaderboard test | Zexian | Open |
+| Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
+| Progress Report | Jinghao coordinates the team submission | Form prepared in Chrome; submission has not been verified |
+| Confirm presentation date/time limit and rehearse individual segments | All members | Open; check Canvas |
+| Demo Testing, final repository submission, and individual peer evaluations | Owners in the timeline below | Open |
 
 ## Architecture
 
@@ -80,36 +90,121 @@ Streamlit controls -> HTTP requests -> FastAPI -> SQL + analysis/cache
 
 The API owns database access and analysis. Streamlit requests results over HTTP and renders them. Reuse suitable validation, logging, error handling, SQL, and cache patterns from MPs 1–3, adapting them to the NBA fields. Run both services locally.
 
-## Quick start for the foundation
+## Run the application locally
 
-Run commands from the repository root. The foundation was verified with Python 3.14. Use that version to reproduce the pinned environment.
+This repository contains the application code, not a hosted public website. A GitHub repository link opens the source; the Streamlit dashboard opens only while the local API and Streamlit processes are running. `localhost` refers to your own computer, so each teammate must start their own copy. No NBA API key is required: the app uses the committed 2024–25 snapshot imported into SQLite.
+
+### First-time setup (macOS or Linux)
+
+Install Python 3.14 and Git first. Python 3.14 is the version used to verify the pinned dependencies. In Terminal, choose the parent directory where you want to keep the project, then run:
 
 ```bash
-python3 -m venv .venv
+git clone https://github.com/ChinYasukou/ds3500-final-project.git
+cd ds3500-final-project
+git switch main
+python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m scripts.import_data
 python -m pytest -q
 ```
 
-The import command creates the schema and loads the committed cleaned CSVs. It reports 30 teams and 569 players. Repeating the import replaces only the supplied seasons in one transaction. Stop and restart FastAPI after reimporting data to clear its in-memory cache. `python -m scripts.init_db` remains available to create empty tables for development.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **30 teams and 569 players**. The current suite should report **90 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
-Start FastAPI in one terminal with the virtual environment activated.
+For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
+
+### Open the website on later days
+
+If you already cloned and installed the project, open Terminal in that existing project folder. Check for local changes before pulling; save or commit your work before updating rather than discarding it.
 
 ```bash
-python -m uvicorn api.main:app --reload
+git status
+git switch main
+git pull --ff-only origin main
+source .venv/bin/activate
 ```
 
-Start Streamlit in a second terminal from the same root, activating the same environment.
+Install requirements again if they changed. Run `python -m scripts.import_data` if the database is missing or the committed dataset changed. Reimporting replaces the supplied season in one transaction; restart FastAPI afterward to clear its process-local cache.
+
+Keep **two terminals** open, both in the repository root:
+
+**Terminal 1 — FastAPI backend**
 
 ```bash
 source .venv/bin/activate
-python -m streamlit run ui/app.py
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open Streamlit at <http://localhost:8501>. The comparison section initially shows LeBron James and Stephen Curry. Choose different players to update the grouped chart and table; the second selector excludes the first player. The standings section shows all 30 teams, with East and West filters for the win-percentage chart and table. The leaderboard section offers points, rebounds, or assists per game and a minimum-games slider (1–82, default 20), displaying up to 10 players. Expand **Connection status** to check the API and database (30 teams and 569 players after import). FastAPI documentation is at <http://127.0.0.1:8000/docs>.
+Wait for `Application startup complete`. Leave this terminal running.
 
-Optional environment variables are `NBA_DB_PATH` for the SQLite file and `NBA_API_URL` for the API base URL. Defaults are `data/nba.sqlite3` and `http://127.0.0.1:8000`. Set the same `NBA_DB_PATH` in initialization and API terminals. Relative database paths resolve from the working directory.
+**Terminal 2 — Streamlit frontend**
+
+```bash
+source .venv/bin/activate
+python -m streamlit run ui/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open **<http://localhost:8501>** in Chrome. Leave both terminals running while using the dashboard.
+
+| Address | Purpose |
+| --- | --- |
+| <http://localhost:8501> | The interactive dashboard |
+| <http://127.0.0.1:8000/docs> | FastAPI's interactive endpoint documentation |
+| <http://127.0.0.1:8000/health> | Database readiness and row counts |
+
+For a successful connection, `/health` returns `{"status":"ok","teams":30,"players":569}`. These are local addresses, not shareable deployment links. If you choose different ports, use the matching addresses rather than a previous preview tab.
+
+### Check the three features
+
+1. **Player comparison:** starts with LeBron James and Stephen Curry. Search/select another player and confirm that both the grouped bars and statistics table update. The second selector excludes the first player.
+2. **Team standings:** switch between All, East, and West. The chart/table should contain 30 teams for All or 15 for one conference, ordered by win percentage. The dashed line marks 0.500; equal percentages follow alphabetical ordering rather than official NBA tiebreakers.
+3. **Player leaderboards:** choose points, rebounds, or assists per game, then adjust minimum games (1–82, default 20). The chart and table show up to 10 qualifying players, sorted by the selected statistic.
+4. Expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
+
+### Stop, restart, or use different ports
+
+Press **Ctrl+C** in each service terminal to stop it. Closing only the browser tab does not stop the services. Restart FastAPI after backend changes or data imports; Streamlit normally detects UI file changes and may offer a rerun.
+
+If port 8501 is occupied, explicitly use another frontend port:
+
+```bash
+python -m streamlit run ui/app.py --server.address 127.0.0.1 --server.port 8502
+```
+
+Then open <http://localhost:8502>. If port 8000 is occupied, run the API on 8001 and point Streamlit at it in its terminal:
+
+```bash
+# Terminal 1
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8001
+```
+
+```bash
+# Terminal 2 (macOS/Linux)
+NBA_API_URL=http://127.0.0.1:8001 python -m streamlit run ui/app.py --server.address 127.0.0.1 --server.port 8502
+```
+
+In PowerShell, set `$env:NBA_API_URL = "http://127.0.0.1:8001"` before starting Streamlit instead of using the inline environment assignment.
+
+| Setting | Default | When to change it |
+| --- | --- | --- |
+| `NBA_API_URL` | `http://127.0.0.1:8000` | Point Streamlit to the actual API host/port |
+| `NBA_DB_PATH` | `data/nba.sqlite3` | Use a different SQLite file; set the same path for import and API startup |
+
+Relative database paths resolve from the working directory. See data preparation below for `--database`, custom CSV import, and snapshot restoration.
+
+### Troubleshooting
+
+| Symptom | Check or action |
+| --- | --- |
+| Chrome cannot open the dashboard | Confirm Streamlit is running and use the exact port printed in its terminal |
+| UI reports a connection failure or timeout | Confirm FastAPI is running; open `/health` and check `NBA_API_URL` |
+| HTTP 503 or missing database | From the project root run `python -m scripts.import_data`, then restart FastAPI; check `NBA_DB_PATH` |
+| No seasons or empty tables | Import the committed dataset and verify the health counts |
+| HTTP 404 or 422 | Read the displayed API detail and check the selected season or request parameters; inspect `/docs` |
+| `ModuleNotFoundError` | Activate this repository's environment and run `python -m pip install -r requirements.txt` |
+| `Address already in use` | Stop the previous service in its terminal or choose explicit alternate ports as above |
+| `python3.14` is not found | Install Python 3.14 or check whether `python3 --version` already matches |
+| Changes are missing from the page | Check `git branch --show-current`, pull the latest `main` with a clean working tree, and restart the services |
 
 ## Repository layout
 
@@ -151,7 +246,7 @@ tests/
 requirements.txt          Pinned Python dependencies
 ```
 
-The comparison, leaderboard, and standings routers are registered in `api/main.py`, with all three UI sections rendered in `ui/app.py`. Place their UI sections in matching modules under `ui/`. Coordinate edits to the shared entry points through small PRs.
+The comparison, leaderboard, and standings routers are registered in `api/main.py`, with all three UI sections rendered in `ui/app.py`. Feature UI sections live under `ui/`. Shared fixes can go directly to `main` after validation; new feature work follows the branch/review workflow below.
 
 ## Data preparation and agreed fields
 
@@ -200,7 +295,7 @@ The import also accepts `--database PATH` or the shared `NBA_DB_PATH` environmen
 
 The comparison, leaderboard, and standings endpoints are implemented. Agree on any JSON field changes before updating the UI.
 
-| Feature | Planned request | Response content | Acceptance checks |
+| Feature | Request | Response content | Acceptance checks |
 | --- | --- | --- | --- |
 | Standings | `GET /standings?season=2024-25&conference=East` | Season, selected conference, ordered teams with wins, losses, and win percentage | Filter correctly, calculate percentages correctly, order descending by percentage, break ties by team name. Describe this as statistical ordering when ties occur. |
 | Leaderboards | `GET /leaderboards?season=2024-25&metric=points_per_game&min_games=20` | `season`, `metric`, `min_games`, and an `items` array of up to 10 players with `player_id`, `player_name`, `games_played`, and the selected metric | Whitelist the three metrics, apply games threshold before ranking, sort descending with player ID as a tie-breaker. |
@@ -244,7 +339,7 @@ Use the existing MP1–3 and class exercises when their behavior fits the NBA ta
 
 The starter HTTP check follows the class exercise's `requests.get` → `raise_for_status` → JSON pattern. Apply the same flow to each analysis endpoint. Record substantial adaptations in the feature PR and explain the new NBA behavior and tests.
 
-Jinghao's player-comparison feature specifically includes the two API-backed player selectors, HTTP request, SQLite player lookup, comparison response, grouped bar chart/table, integration with the shared cache, and his own feature tests. Shared cache work also supports the other two endpoints.
+Jinghao's player-comparison feature includes two API-backed player selectors, HTTP requests, SQLite lookup, grouped bars and a table, cache integration, and automated feature coverage. His personal test authorship/explanation remains an open checklist item. Shared cache work also supports the other two endpoints.
 
 ## Development workflow
 
@@ -255,7 +350,7 @@ Jinghao's player-comparison feature specifically includes the two API-backed pla
 
 ### Feature tests owned by each member
 
-| Owner | Planned test file | Minimum useful behavior to test |
+| Owner | Test file | Minimum useful behavior to test |
 | --- | --- | --- |
 | Sebastian | `tests/test_standings.py` | With known East/West fixtures, return only the chosen conference with correct win percentages and ordering. |
 | Zexian | `tests/test_leaderboards.py` | Exclude a high-scoring player below the games threshold and verify the selected metric's descending top-10 ordering. |
@@ -324,16 +419,16 @@ git commit -m "Clarify the database setup instructions"
 git push origin main
 ```
 
-For Sebastian's standings feature, use the required feature workflow.
+For a new feature, follow the same branch-and-review workflow used by the three merged feature PRs. The example below uses a new branch name:
 
 ```bash
 git switch main
 git pull --ff-only origin main
-git switch -c feature/team-standings
+git switch -c feature/your-feature
 # Implement and test the feature, then stage the specific files changed.
-git add api/standings.py ui/standings.py tests/test_standings.py
-git commit -m "Add conference filters and a win percentage chart"
-git push -u origin feature/team-standings
+git add PATH_TO_CHANGED_FILES
+git commit -m "Describe the completed feature change"
+git push -u origin feature/your-feature
 ```
 
 Include entry-point edits when registering the feature. Open a PR to `main` with the feature summary and test results, then have the assigned teammate review it before merging. Keep fixes to an in-progress feature on that feature's branch. Everyone pulls the latest `main` before starting new work.
@@ -355,9 +450,9 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 | --- | --- | --- |
 | Nov 25–27 | Pull the shared setup from main, confirm assignments and API fields | All three |
 | Nov 28–30 | Reproduce the shared setup and implement individual feature queries and tests | Each member owns their feature |
-| Dec 1 | Internal target for one full UI → API → SQLite feature, with the other two in progress | All three |
-| Dec 2–3 | Internal target for all three features, cache, and integration tests | All three, Jinghao coordinates |
-| **Dec 4** | **Progress Report, 100 points.** One team form with completed work, remaining work, challenges, and repository link | Jinghao proposed submitter, all review |
+| Dec 1 | All three features merged; 90 test cases passed | Completed by the team |
+| Dec 2–3 | Independent teammate reproduction, personal test walkthroughs, and rehearsal preparation | All three, Jinghao coordinates |
+| **Dec 4** | **Progress Report, 100 points.** One team form with submitter details, member names, and a publicly accessible repository link; prepared, submission unverified | Jinghao proposed submitter, all review |
 | Dec 5–6 | Clean-environment setup and presentation rehearsal on the actual demo computer | All three |
 | **Dec 7 or Dec 10** | **Demo Testing, 50 points.** One team form on the day before the assigned presentation | Jinghao proposed submitter, all test |
 | **Dec 8 or Dec 11** | **Live presentation, 250 points.** Each member demonstrates their own feature | All three |
@@ -382,20 +477,19 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 | --- | --- | --- | --- | --- |
 | Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | [Sebastian approved](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) Nov 30 after rechecking fixes |
 | Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | [Jinghao approved](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merged Nov 30 |
-| Zexian Li | Player leaderboard API, statistic and minimum-games controls, labeled bar chart, and table implemented | `tests/test_leaderboards.py::test_games_threshold_excludes_low_game_scorer_and_orders_top_10` checks the games threshold and top-10 ordering, plus `tests/test_leaderboards.py` and `tests/test_leaderboards_ui.py` | [#3](https://github.com/ChinYasukou/ds3500-final-project/pull/3) | Jinghao reviewed PR #3; follow-ups addressed and merged Dec 1 |
+| Zexian Li | Player leaderboard API, statistic and minimum-games controls, labeled bar chart, and table implemented | `tests/test_leaderboards.py::test_games_threshold_excludes_low_game_scorer_and_orders_top_10` checks the games threshold and top-10 ordering, plus `tests/test_leaderboards.py` and `tests/test_leaderboards_ui.py` | [#3](https://github.com/ChinYasukou/ds3500-final-project/pull/3) | [Jinghao reviewed](https://github.com/ChinYasukou/ds3500-final-project/pull/3#issuecomment-7324704155); [follow-ups closed](https://github.com/ChinYasukou/ds3500-final-project/pull/3#issuecomment-7325063329), merged Dec 1 |
 
-- [ ] Three new features beyond MPs 1–3 are implemented in one application.
-- [ ] Streamlit uses HTTP to request API analysis and displays returned results.
-- [ ] API analysis queries persistent SQLite records.
-- [ ] API response caching uses all effective parameters and verified TTL behavior.
-- [ ] Data validation, API errors, and UI failure/empty states are handled.
+- [x] Three new features beyond MPs 1–3 are implemented in one application.
+- [x] Streamlit uses HTTP to request API analysis and displays returned results.
+- [x] API analysis queries persistent SQLite records.
+- [x] API response caching uses all effective parameters and verified TTL behavior.
+- [x] Data validation, API errors, and UI failure/empty states are handled.
 - [ ] Each member's new feature has at least one test written by that member.
-- [ ] Each member has feature-branch commits, a PR, and another member's review.
+- [x] Each feature has its owner's branch commits, a PR, and review by another team member.
+- [ ] Confirm that each member has personally reviewed a teammate's work; Zexian's review participation still needs confirmation.
 - [x] README contains verified data attribution, download/import, setup, launch, and test instructions.
-- [ ] Contribution table links actual features, tests, PRs, and reviews.
+- [x] Contribution table links actual features, tests, PRs, and reviews.
 - [ ] A teammate reproduces the application on the presentation computer.
 - [ ] Demo Testing, presentation, and final repository submissions are completed.
 
 Project requirements are based on the course's **Final Project Overview**, updated Nov 23, 2026. The PDF is distributed through the course. Confirm subsequent changes and submission details in Canvas.
-
-Review follow-up (Dec 1): leaderboard HTTP errors display the status and API detail, including validation messages, with a safe fallback for non-JSON responses. All 90 tests pass. Live checks verified all three metrics at minimum-games thresholds 1, 20, 70, 82, and 83, and all three dashboard sections rendered together. Team reproduction and personal test walkthroughs remain open.
