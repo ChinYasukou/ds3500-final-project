@@ -55,7 +55,7 @@ Updated Dec 1, 2026. Shared setup and all three features are reviewed and merged
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Complete: 16 API cases and 11 UI cases; reviewed and merged through PR #3 |
-| Jinghao's comparison feature and tests | Complete: 12 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
+| Jinghao's comparison feature and tests | Complete: 13 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
 | Integrated feature validation and teammate reproduction | Latest main verified with an isolated import, all three charts/filters, and persisted logs; independent teammate reproduction remains open |
 | Live demonstration and demo-testing submission | Pending |
 | Final contribution evidence and repository submission | Pending |
@@ -64,7 +64,7 @@ This is 5 of 8 listed milestones completed. These milestones differ in size. Cou
 
 ### Verification and remaining work
 
-The merged application passed **95 test cases** on Dec 1, 2026: 24 shared infrastructure/data/cache/logging cases, 23 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
+The merged application passed **96 test cases** on Dec 1, 2026: 24 shared infrastructure/data/cache/logging cases, 24 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
 
 Live checks rendered all three sections together and verified player selection, conference filtering, and leaderboard metric/threshold changes. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83; the UI slider intentionally stops at 82 for this regular-season snapshot. Comparison and leaderboard errors show HTTP status and API details, with a safe fallback for non-JSON responses. The initial shared setup was also checked in a separate project directory for checksums, repeatable imports, and service startup.
 
@@ -111,7 +111,7 @@ python -m scripts.import_data
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **30 teams and 569 players**. The current suite should report **95 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **30 teams and 569 players**. The current suite should report **96 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -231,7 +231,7 @@ Save machine-readable test results locally with:
 python -m pytest -q --junitxml=logs/test-results.xml
 ```
 
-On Dec 1, this command passed all **95 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
+On Dec 1, this command passed all **96 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
 
 ## Repository layout
 
@@ -396,7 +396,7 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Add player selectors and send the selected IDs through the HTTP client.
 - [x] Display grouped bars and a table for the three per-game statistics.
 - [x] Integrate comparison parameters with the shared cache and validate invalid selections.
-- [ ] Personally write and explain at least one comparison feature test before presentation; the existing suite has 12 API cases and 11 UI cases.
+- [ ] Personally write and explain at least one comparison feature test before presentation; the existing suite has 13 API cases and 11 UI cases.
 - [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
 - [x] Obtain Sebastian's review on PR #1 and address his error-handling feedback.
 - [x] Obtain [Sebastian's follow-up review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) and merge PR #1.
@@ -481,7 +481,7 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 | --- | --- | --- |
 | Nov 25–27 | Pull the shared setup from main, confirm assignments and API fields | All three |
 | Nov 28–30 | Reproduce the shared setup and implement individual feature queries and tests | Each member owns their feature |
-| Dec 1 | All three features merged; 95 test cases passed | Completed by the team |
+| Dec 1 | All three features merged; 96 test cases passed | Completed by the team |
 | Dec 2–3 | Independent teammate reproduction, personal test walkthroughs, and rehearsal preparation | All three, Jinghao coordinates |
 | **Dec 4** | **Progress Report, 100 points.** One team form with submitter details, member names, and a publicly accessible repository link; submitted Dec 1; receipt and repository link verified | Jinghao proposed submitter, all review |
 | Dec 5–6 | Clean-environment setup and presentation rehearsal on the actual demo computer | All three |
@@ -528,3 +528,5 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [ ] Demo Testing, presentation, and final repository submissions are completed.
 
 Project requirements are based on the course's **Final Project Overview**, updated Nov 23, 2026. The PDF is distributed through the course. Confirm subsequent changes and submission details in Canvas.
+
+Dec 3 check: the guided example `tests/test_comparison.py::test_swapping_players_keeps_their_statistics` is saved and passes, checking reversed selection order and the correct scoring average for each player. All 96 tests pass. Jinghao's independent modification and explanation remain open.

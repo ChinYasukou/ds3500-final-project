@@ -157,3 +157,24 @@ def test_comparison_cache_expires_and_refreshes_stored_values(comparison_client,
     assert client.get("/comparison", params=parameters).json()["players"][0]["points_per_game"] == 28.16
     now[0] = 300
     assert client.get("/comparison", params=parameters).json()["players"][0]["points_per_game"] == 30.0
+
+
+def test_swapping_players_keeps_their_statistics(comparison_client):
+    client, _ = comparison_client
+
+    response = client.get(
+        "/comparison",
+        params={
+            "season": "2024-25",
+            "player_a": "p2",
+            "player_b": "p1",
+        },
+    )
+
+    assert response.status_code == 200
+    players = response.json()["players"]
+
+    assert players[0]["player_id"] == "p2"
+    assert players[0]["points_per_game"] == 20.5
+    assert players[1]["player_id"] == "p1"
+    assert players[1]["points_per_game"] == 28.16
