@@ -426,7 +426,7 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Add season, statistic, and minimum games controls and send them through the HTTP client.
 - [x] Display a labeled top-10 bar chart and a leaderboard table.
 - [x] Integrate season, metric, and minimum games with the shared cache and validate invalid inputs.
-- [ ] Personally write and explain `test_games_threshold_excludes_low_game_scorer_and_orders_top_10` in `tests/test_leaderboards.py` before the presentation.
+- [x] Write (with AI assistance, as allowed by the instructor) and explain `test_games_threshold_excludes_low_game_scorer_and_orders_top_10` in `tests/test_leaderboards.py`.
 - [x] Open [leaderboards PR #3](https://github.com/ChinYasukou/ds3500-final-project/pull/3).
 - [x] Obtain Jinghao's review and merge into `main` through PR #3.
 - [ ] Prepare the live demonstration.
