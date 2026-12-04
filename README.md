@@ -73,7 +73,7 @@ Live checks rendered all three sections together and verified player selection, 
 | Application logging and saved test results | Jinghao coordinates shared setup | Complete: request/file/cache logging verified; JUnit report generated locally |
 | Comparison speaking draft and rehearsal guide | Jinghao | Prepared in `docs/jinghao-demo.md`; rehearsal not yet completed |
 | Personal comparison test requirement | Jinghao | Guided example entered and run Dec 3; independent adaptation and explanation remain unverified |
-| Confirm and explain the personal leaderboard test | Zexian | Open |
+| Confirm and explain the personal leaderboard test | Zexian | Done: AI-assisted as allowed by the instructor, explained by Zexian |
 | Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
 | Progress Report | Jinghao coordinates the team submission | Complete: Google Forms receipt verified for Dec 1, 2026 at 3:41 p.m. Eastern; submitted names and repository link checked |
 | Confirm presentation date/time limit and rehearse individual segments | All members | Open; check Canvas |
