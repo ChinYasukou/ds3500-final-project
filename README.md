@@ -47,7 +47,7 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 
 ### Progress checkpoint
 
-Updated Dec 3, 2026. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). Team reproduction, personal test walkthroughs, and presentation/submission work remain.
+Updated Dec 4, 2026. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). Team reproduction, personal test walkthroughs, and presentation/submission work remain.
 
 | Milestone | Status |
 | --- | --- |
@@ -509,7 +509,7 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 
 | Member | Implemented new feature | Actual test path/case | Feature PR | Teammate review |
 | --- | --- | --- | --- | --- |
-| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | [Sebastian approved](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) Nov 30 after rechecking fixes |
+| Jinghao Shen | Player comparison API, selectors, grouped chart, and table implemented | `tests/test_comparison.py::test_comparison_returns_selected_season_and_request_order` checks metrics and A/B order; personal test authorship and explanation remain to be completed | [#1](https://github.com/ChinYasukou/ds3500-final-project/pull/1) | [Sebastian approved](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) Nov 30; [Zexian also reviewed](https://github.com/ChinYasukou/ds3500-final-project/pull/1#issuecomment-7420384758) and reported a local UI check |
 | Sebastian Brookes | Team standings API, conference filter, win-percentage chart, and table implemented | `tests/test_standings.py::test_east_conference_ordering_and_win_percentage`, plus `tests/test_standings.py` and `tests/test_standings_ui.py` | [#2](https://github.com/ChinYasukou/ds3500-final-project/pull/2) | [Jinghao approved](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merged Nov 30 |
 | Zexian Li | Player leaderboard API, statistic and minimum-games controls, labeled bar chart, and table implemented | `tests/test_leaderboards.py::test_games_threshold_excludes_low_game_scorer_and_orders_top_10` checks the games threshold and top-10 ordering, plus `tests/test_leaderboards.py` and `tests/test_leaderboards_ui.py` | [#3](https://github.com/ChinYasukou/ds3500-final-project/pull/3) | [Jinghao reviewed](https://github.com/ChinYasukou/ds3500-final-project/pull/3#issuecomment-7324704155); [follow-ups closed](https://github.com/ChinYasukou/ds3500-final-project/pull/3#issuecomment-7325063329), merged Dec 1 |
 
@@ -518,10 +518,11 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [x] API analysis queries persistent SQLite records.
 - [x] API response caching uses all effective parameters and verified TTL behavior.
 - [x] Data validation, API errors, and UI failure/empty states are handled.
-- [x] Each member's new feature has at least one test written by that member.
+- [x] Each feature has automated tests and an identified owner; guided/assisted work is described in the individual checklists.
+- [ ] Confirm Jinghao's test explanation before closing the personal test requirement.
 - [x] Each feature has its owner's branch commits, a PR, and review by another team member.
 - [x] Zexian recorded his comparison-review participation in the README on Dec 1.
-- [x] Add Zexian's direct review link to the contribution evidence; the PR timeline checked so far contains Sebastian's review.
+- [x] Link [Zexian's comparison review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#issuecomment-7420384758); he reported 95 passing tests and a successful local comparison UI check at the version he reviewed.
 - [x] README contains verified data attribution, download/import, setup, launch, and test instructions.
 - [x] Contribution table links actual features, tests, PRs, and reviews.
 - [ ] A teammate reproduces the application on the presentation computer.
