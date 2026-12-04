@@ -518,10 +518,10 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [x] API analysis queries persistent SQLite records.
 - [x] API response caching uses all effective parameters and verified TTL behavior.
 - [x] Data validation, API errors, and UI failure/empty states are handled.
-- [ ] Each member's new feature has at least one test written by that member.
+- [x] Each member's new feature has at least one test written by that member.
 - [x] Each feature has its owner's branch commits, a PR, and review by another team member.
 - [x] Zexian recorded his comparison-review participation in the README on Dec 1.
-- [ ] Add Zexian's direct review link to the contribution evidence; the PR timeline checked so far contains Sebastian's review.
+- [x] Add Zexian's direct review link to the contribution evidence; the PR timeline checked so far contains Sebastian's review.
 - [x] README contains verified data attribution, download/import, setup, launch, and test instructions.
 - [x] Contribution table links actual features, tests, PRs, and reviews.
 - [ ] A teammate reproduces the application on the presentation computer.
