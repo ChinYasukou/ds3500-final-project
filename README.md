@@ -47,7 +47,7 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 
 ### Progress checkpoint
 
-Updated Dec 1, 2026. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). Team reproduction, personal test walkthroughs, and presentation/submission work remain.
+Updated Dec 3, 2026. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). Team reproduction, personal test walkthroughs, and presentation/submission work remain.
 
 | Milestone | Status |
 | --- | --- |
@@ -64,7 +64,7 @@ This is 5 of 8 listed milestones completed. These milestones differ in size. Cou
 
 ### Verification and remaining work
 
-The merged application passed **96 test cases** on Dec 1, 2026: 24 shared infrastructure/data/cache/logging cases, 24 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
+The merged application passed **96 test cases** on Dec 3, 2026: 24 shared infrastructure/data/cache/logging cases, 24 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
 
 Live checks rendered all three sections together and verified player selection, conference filtering, and leaderboard metric/threshold changes. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83; the UI slider intentionally stops at 82 for this regular-season snapshot. Comparison and leaderboard errors show HTTP status and API details, with a safe fallback for non-JSON responses. The initial shared setup was also checked in a separate project directory for checksums, repeatable imports, and service startup.
 
@@ -72,7 +72,7 @@ Live checks rendered all three sections together and verified player selection, 
 | --- | --- | --- |
 | Application logging and saved test results | Jinghao coordinates shared setup | Complete: request/file/cache logging verified; JUnit report generated locally |
 | Comparison speaking draft and rehearsal guide | Jinghao | Prepared in `docs/jinghao-demo.md`; rehearsal not yet completed |
-| Personally write and explain a comparison test | Jinghao | Open; exercise prepared, existing automated tests do not replace this requirement |
+| Personal comparison test requirement | Jinghao | Guided example entered and run Dec 3; independent adaptation and explanation remain unverified |
 | Confirm and explain the personal leaderboard test | Zexian | Open |
 | Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
 | Progress Report | Jinghao coordinates the team submission | Complete: Google Forms receipt verified for Dec 1, 2026 at 3:41 p.m. Eastern; submitted names and repository link checked |
@@ -231,7 +231,7 @@ Save machine-readable test results locally with:
 python -m pytest -q --junitxml=logs/test-results.xml
 ```
 
-On Dec 1, this command passed all **96 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
+On Dec 3, this command passed all **96 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
 
 ## Repository layout
 
@@ -396,7 +396,8 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Add player selectors and send the selected IDs through the HTTP client.
 - [x] Display grouped bars and a table for the three per-game statistics.
 - [x] Integrate comparison parameters with the shared cache and validate invalid selections.
-- [ ] Personally write and explain at least one comparison feature test before presentation; the existing suite has 13 API cases and 11 UI cases.
+- [x] Enter and run the guided comparison test; a passing local result was shared Dec 3.
+- [ ] Independently adapt and explain a comparison test to complete the personal requirement; current coverage is 13 API cases and 11 UI cases.
 - [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
 - [x] Obtain Sebastian's review on PR #1 and address his error-handling feedback.
 - [x] Obtain [Sebastian's follow-up review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) and merge PR #1.
@@ -481,7 +482,7 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 | --- | --- | --- |
 | Nov 25–27 | Pull the shared setup from main, confirm assignments and API fields | All three |
 | Nov 28–30 | Reproduce the shared setup and implement individual feature queries and tests | Each member owns their feature |
-| Dec 1 | All three features merged; 96 test cases passed | Completed by the team |
+| Dec 1 | All three features merged; initial combined suite passed 90 cases | Completed by the team |
 | Dec 2–3 | Independent teammate reproduction, personal test walkthroughs, and rehearsal preparation | All three, Jinghao coordinates |
 | **Dec 4** | **Progress Report, 100 points.** One team form with submitter details, member names, and a publicly accessible repository link; submitted Dec 1; receipt and repository link verified | Jinghao proposed submitter, all review |
 | Dec 5–6 | Clean-environment setup and presentation rehearsal on the actual demo computer | All three |
@@ -492,7 +493,7 @@ Dates are in 2026, Eastern Time. Internal targets below are proposed team workin
 
 The Team Formation Survey was due Nov 20 and is worth 100 points. Overall project milestones total 1,600 points. Canvas provides the actual submission forms and assigned presentation schedule. Prepare for the earlier Dec 8 presentation until the schedule is confirmed.
 
-Jinghao's [feature walkthrough and rehearsal notes](docs/jinghao-demo.md) include an English speaking draft, code references, and an unfinished personal test exercise. The draft is prepared; personal completion and rehearsal remain open.
+Jinghao's [feature walkthrough and rehearsal notes](docs/jinghao-demo.md) include an English speaking draft, code references, and the guided comparison test and its explanation. The draft is prepared; personal completion and rehearsal remain open.
 
 ### Presentation run-through
 

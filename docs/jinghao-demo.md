@@ -4,7 +4,8 @@
 
 - [x] Written feature walkthrough and rehearsal sequence.
 - [x] Identified an existing test to study and a separate personal test exercise.
-- [ ] Jinghao personally writes, runs, and explains the exercise test.
+- [x] Guided example entered and run successfully by Jinghao on Dec 3.
+- [ ] Jinghao independently adapts and explains the test.
 - [ ] Jinghao rehearses the feature on the presentation computer.
 - [ ] Confirm the assigned presentation date and time limit in Canvas.
 
@@ -49,16 +50,21 @@ python -m pytest tests/test_comparison.py::test_comparison_returns_selected_seas
 
 Be prepared to explain what failure this test would catch. Reading or explaining this existing test alone does not establish that you wrote it.
 
-## Personal test exercise — Jinghao writes the implementation
+## Guided comparison test — saved and run
 
-Write a new test in `tests/test_comparison.py` using the existing `comparison_client` fixture:
+`tests/test_comparison.py::test_swapping_players_keeps_their_statistics` was entered from a guided example and saved on Dec 3. Jinghao ran it locally and shared a screenshot showing one passing test. It requests `player_a=p2` and `player_b=p1`, checks HTTP 200, then verifies p2/20.5 appears before p1/28.16 in the fixture response.
 
-- Request one known player pair and verify the expected result.
-- Swap the two IDs and verify the returned player order swaps while each player's statistics remain attached to the correct ID.
-- Repeat one request to exercise the cached path and verify its order is still correct.
-- Use exact fixture values, not values copied from the response being tested.
+If the API reverses the results, `assert players[0]["player_id"] == "p2"` fails. The scoring assertions also check that statistics remain attached to the expected player. These are fixture values, not the full dataset's displayed default comparison.
 
-Inspect the existing coverage first and add a useful assertion rather than copying a test unchanged. Write the test yourself, run it, and explain the setup/request/assertions. Record your actual test name in the README afterward. This exercise intentionally contains no finished test implementation.
+```bash
+python -m pytest tests/test_comparison.py::test_swapping_players_keeps_their_statistics -q
+```
+
+- [x] Guided example saved and run successfully by Jinghao.
+- [x] Explanation and speaking notes prepared.
+- [ ] Jinghao independently adapts and explains the test; personal authorship/explanation has not been verified.
+
+A useful next adaptation is to assert each selected player's rebounds or assists using the known fixture values. Understand why each assertion can detect a wrong result; do not copy values from the response under test.
 
 ## Questions to rehearse
 
@@ -72,6 +78,6 @@ Inspect the existing coverage first and add a useful assertion rather than copyi
 ## Before submission
 
 - [ ] Personally complete and explain the test exercise.
-- [ ] Run the full suite and record the actual result.
+- [x] Full automated suite verified; latest result is recorded in the README.
 - [ ] Rehearse with the other two feature demonstrations in the assigned time.
 - [ ] Confirm a teammate can start the app using only the README.
