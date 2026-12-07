@@ -230,3 +230,5 @@ data/raw/
 
 # Local application logs and test reports
 logs/
+
+.playwright-mcp/
