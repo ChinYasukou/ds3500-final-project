@@ -7,8 +7,10 @@ import streamlit as st
 
 if __package__:
     from .api_client import fetch_json
+    from .data_info import source_caption
 else:
     from api_client import fetch_json
+    from data_info import source_caption
 
 METRICS = {
     "points_per_game": "Points per game",
@@ -73,10 +75,7 @@ def render_comparison() -> None:
         st.altair_chart(chart, width="stretch")
         st.dataframe(pd.DataFrame(table_data), hide_index=True, width="stretch")
         st.caption("Per-game averages do not adjust for playing time, role, or pace.")
-        st.caption(
-            f"{season} regular season · Data from [BoxScore Lab](https://boxscorelab.com/downloads/) "
-            "and NBA Stats."
-        )
+        st.caption(source_caption(season))
     except requests.Timeout:
         st.error("The player comparison request timed out. Please try again in a moment.")
     except requests.HTTPError as error:

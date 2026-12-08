@@ -1,4 +1,64 @@
 season,team_id,team_name,conference,wins,losses
+2022-23,ATL,Atlanta Hawks,East,41,41
+2022-23,BKN,Brooklyn Nets,East,45,37
+2022-23,BOS,Boston Celtics,East,57,25
+2022-23,CHA,Charlotte Hornets,East,27,55
+2022-23,CHI,Chicago Bulls,East,40,42
+2022-23,CLE,Cleveland Cavaliers,East,51,31
+2022-23,DAL,Dallas Mavericks,West,38,44
+2022-23,DEN,Denver Nuggets,West,53,29
+2022-23,DET,Detroit Pistons,East,17,65
+2022-23,GSW,Golden State Warriors,West,44,38
+2022-23,HOU,Houston Rockets,West,22,60
+2022-23,IND,Indiana Pacers,East,35,47
+2022-23,LAC,LA Clippers,West,44,38
+2022-23,LAL,Los Angeles Lakers,West,43,39
+2022-23,MEM,Memphis Grizzlies,West,51,31
+2022-23,MIA,Miami Heat,East,44,38
+2022-23,MIL,Milwaukee Bucks,East,58,24
+2022-23,MIN,Minnesota Timberwolves,West,42,40
+2022-23,NOP,New Orleans Pelicans,West,42,40
+2022-23,NYK,New York Knicks,East,47,35
+2022-23,OKC,Oklahoma City Thunder,West,40,42
+2022-23,ORL,Orlando Magic,East,34,48
+2022-23,PHI,Philadelphia 76ers,East,54,28
+2022-23,PHX,Phoenix Suns,West,45,37
+2022-23,POR,Portland Trail Blazers,West,33,49
+2022-23,SAC,Sacramento Kings,West,48,34
+2022-23,SAS,San Antonio Spurs,West,22,60
+2022-23,TOR,Toronto Raptors,East,41,41
+2022-23,UTA,Utah Jazz,West,37,45
+2022-23,WAS,Washington Wizards,East,35,47
+2023-24,ATL,Atlanta Hawks,East,36,46
+2023-24,BKN,Brooklyn Nets,East,32,50
+2023-24,BOS,Boston Celtics,East,64,18
+2023-24,CHA,Charlotte Hornets,East,21,61
+2023-24,CHI,Chicago Bulls,East,39,43
+2023-24,CLE,Cleveland Cavaliers,East,48,34
+2023-24,DAL,Dallas Mavericks,West,50,32
+2023-24,DEN,Denver Nuggets,West,57,25
+2023-24,DET,Detroit Pistons,East,14,68
+2023-24,GSW,Golden State Warriors,West,46,36
+2023-24,HOU,Houston Rockets,West,41,41
+2023-24,IND,Indiana Pacers,East,47,35
+2023-24,LAC,LA Clippers,West,51,31
+2023-24,LAL,Los Angeles Lakers,West,47,35
+2023-24,MEM,Memphis Grizzlies,West,27,55
+2023-24,MIA,Miami Heat,East,46,36
+2023-24,MIL,Milwaukee Bucks,East,49,33
+2023-24,MIN,Minnesota Timberwolves,West,56,26
+2023-24,NOP,New Orleans Pelicans,West,49,33
+2023-24,NYK,New York Knicks,East,50,32
+2023-24,OKC,Oklahoma City Thunder,West,57,25
+2023-24,ORL,Orlando Magic,East,47,35
+2023-24,PHI,Philadelphia 76ers,East,47,35
+2023-24,PHX,Phoenix Suns,West,49,33
+2023-24,POR,Portland Trail Blazers,West,21,61
+2023-24,SAC,Sacramento Kings,West,46,36
+2023-24,SAS,San Antonio Spurs,West,22,60
+2023-24,TOR,Toronto Raptors,East,25,57
+2023-24,UTA,Utah Jazz,West,31,51
+2023-24,WAS,Washington Wizards,East,15,67
 2024-25,ATL,Atlanta Hawks,East,40,42
 2024-25,BKN,Brooklyn Nets,East,26,56
 2024-25,BOS,Boston Celtics,East,61,21
@@ -29,3 +89,33 @@ season,team_id,team_name,conference,wins,losses
 2024-25,TOR,Toronto Raptors,East,30,52
 2024-25,UTA,Utah Jazz,West,17,65
 2024-25,WAS,Washington Wizards,East,18,64
+2025-26,ATL,Atlanta Hawks,East,46,36
+2025-26,BKN,Brooklyn Nets,East,20,62
+2025-26,BOS,Boston Celtics,East,56,26
+2025-26,CHA,Charlotte Hornets,East,44,38
+2025-26,CHI,Chicago Bulls,East,31,51
+2025-26,CLE,Cleveland Cavaliers,East,52,30
+2025-26,DAL,Dallas Mavericks,West,26,56
+2025-26,DEN,Denver Nuggets,West,54,28
+2025-26,DET,Detroit Pistons,East,60,22
+2025-26,GSW,Golden State Warriors,West,37,45
+2025-26,HOU,Houston Rockets,West,52,30
+2025-26,IND,Indiana Pacers,East,19,63
+2025-26,LAC,LA Clippers,West,42,40
+2025-26,LAL,Los Angeles Lakers,West,53,29
+2025-26,MEM,Memphis Grizzlies,West,25,57
+2025-26,MIA,Miami Heat,East,43,39
+2025-26,MIL,Milwaukee Bucks,East,32,50
+2025-26,MIN,Minnesota Timberwolves,West,49,33
+2025-26,NOP,New Orleans Pelicans,West,26,56
+2025-26,NYK,New York Knicks,East,53,29
+2025-26,OKC,Oklahoma City Thunder,West,64,18
+2025-26,ORL,Orlando Magic,East,45,37
+2025-26,PHI,Philadelphia 76ers,East,45,37
+2025-26,PHX,Phoenix Suns,West,45,37
+2025-26,POR,Portland Trail Blazers,West,42,40
+2025-26,SAC,Sacramento Kings,West,22,60
+2025-26,SAS,San Antonio Spurs,West,62,20
+2025-26,TOR,Toronto Raptors,East,46,36
+2025-26,UTA,Utah Jazz,West,22,60
+2025-26,WAS,Washington Wizards,East,17,65
