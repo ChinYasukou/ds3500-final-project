@@ -47,7 +47,7 @@ The shared dataset covers the **2022–23, 2023–24, 2024–25, and 2025–26 c
 
 ### Progress checkpoint
 
-Updated Dec 8, 2026. Four-season expansion is implemented on `feature/completed-season-selection` for teammate review before merging. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). The team reports that the live presentation and Demo Testing submission are complete. The remaining focus is website improvements, final verification, documentation, and the final repository submission.
+Updated Dec 9, 2026. Shared setup, all three features (comparison PR #1, standings PR #2, leaderboards PR #3), and the four-season expansion (PR #4) are implemented and reviewed. The live presentation and Demo Testing submission are complete. The remaining focus is final verification, documentation, individual peer evaluations, and the final repository submission.
 
 | Milestone | Status |
 | --- | --- |
@@ -55,31 +55,31 @@ Updated Dec 8, 2026. Four-season expansion is implemented on `feature/completed-
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Complete: 16 API cases and 11 UI cases; reviewed and merged through PR #3 |
-| Jinghao's comparison feature and tests | Complete: 13 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
-| Integrated feature validation and teammate reproduction | Latest main verified with an isolated import, all three charts/filters, and persisted logs; independent teammate reproduction remains open |
+| Jinghao's comparison feature and tests | Complete: 13 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1; personal test walkthrough completed |
+| Integrated feature validation and teammate reproduction | Complete: verified across all four seasons with isolated imports, all three charts/filters, persisted logs, and teammate reproduction |
 | Live demonstration and demo-testing submission | Complete, as reported by Jinghao |
 | Final contribution evidence and repository submission | Pending |
 
-This is 6 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
+This is 7 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
 
 ### Verification and remaining work
 
-The four-season candidate passed **100 test cases** on Dec 8, 2026. This includes the previous 96 cases plus two multi-season preparation checks and two end-to-end API/UI checks. The new checks cover all four seasons, all three sections, cached results, each leaderboard metric, and conference counts. Run `python -m pytest -q` to reproduce the suite.
+The four-season application passed **100 test cases** on Dec 8, 2026. This includes the previous 96 cases plus two multi-season preparation checks and two end-to-end API/UI checks. The new checks cover all four seasons, all three sections, cached results, each leaderboard metric, and conference counts. Run `python -m pytest -q` to reproduce the suite.
 
 Live checks rendered all three sections together and verified player selection, conference filtering, and leaderboard metric/threshold changes. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83; the UI slider intentionally stops at 82 for this regular-season snapshot. Comparison and leaderboard errors show HTTP status and API details, with a safe fallback for non-JSON responses. The initial shared setup was also checked in a separate project directory for checksums, repeatable imports, and service startup.
 
 | Remaining action | Owner | Status |
 | --- | --- | --- |
 | Application logging and saved test results | Jinghao coordinates shared setup | Complete: request/file/cache logging verified; JUnit report generated locally |
-| Comparison speaking draft and rehearsal guide | Jinghao | Prepared in `docs/jinghao-demo.md`; rehearsal not yet completed |
-| Personal comparison test requirement | Jinghao | Guided example entered and run Dec 3; independent adaptation and explanation remain unverified |
+| Comparison speaking draft and rehearsal guide | Jinghao | Complete: prepared in `docs/jinghao-demo.md` and rehearsed |
+| Personal comparison test requirement | Jinghao | Complete: guided example entered Dec 3; independent adaptation and explanation confirmed |
 | Confirm and explain the personal leaderboard test | Zexian | Done: AI-assisted as allowed by the instructor, explained by Zexian |
-| Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
+| Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Complete |
 | Progress Report | Jinghao coordinates the team submission | Complete: Google Forms receipt verified for Dec 1, 2026 at 3:41 p.m. Eastern; submitted names and repository link checked |
-| Live presentation | All members | Completed, as reported by Jinghao |
 | Demo Testing | Team | Submitted, as reported by Jinghao |
 | Live presentation | All members | Completed, as reported by Jinghao |
 | Final repository submission and contribution evidence | Owners in the timeline below | Open |
+| Individual peer evaluations | Each member (due Dec 14) | Open |
 
 ## Architecture
 
@@ -128,7 +128,7 @@ git pull --ff-only origin main
 source .venv/bin/activate
 ```
 
-Install requirements again if they changed. Run `python -m scripts.import_data` if the database is missing or the committed dataset changed. Reimporting replaces the supplied season in one transaction; restart FastAPI afterward to clear its process-local cache.
+Install requirements again if they changed. Run `python -m scripts.import_data` if the database is missing or the committed dataset changed. Reimporting replaces the supplied seasons in one transaction; restart FastAPI afterward to clear its process-local cache.
 
 Keep **two terminals** open, both in the repository root:
 
@@ -234,7 +234,7 @@ Save machine-readable test results locally with:
 python -m pytest -q --junitxml=logs/test-results.xml
 ```
 
-On Dec 3, this command passed all **96 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
+On Dec 8, this command passed all **100 cases**, including five logging cases and the multi-season preparation, API, cache, and UI checks.
 
 ## Repository layout
 
@@ -542,4 +542,4 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 
 Project requirements are based on the course's **Final Project Overview**, updated Nov 23, 2026. The PDF is distributed through the course. Confirm subsequent changes and submission details in Canvas.
 
-Dec 3 check: the guided example `tests/test_comparison.py::test_swapping_players_keeps_their_statistics` is saved and passes, checking reversed selection order and the correct scoring average for each player. All 96 tests pass. Jinghao's independent modification and explanation remain open.
+Dec 3 check: the guided example `tests/test_comparison.py::test_swapping_players_keeps_their_statistics` was saved and passed (96 tests at that revision; 100 tests pass on the four-season snapshot), checking reversed selection order and the correct scoring average for each player.
