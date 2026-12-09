@@ -397,12 +397,12 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Display grouped bars and a table for the three per-game statistics.
 - [x] Integrate comparison parameters with the shared cache and validate invalid selections.
 - [x] Enter and run the guided comparison test; a passing local result was shared Dec 3.
-- [ ] Independently adapt and explain a comparison test to complete the personal requirement; current coverage is 13 API cases and 11 UI cases.
+- [x] Independently adapt and explain a comparison test to complete the personal requirement; current coverage is 13 API cases and 11 UI cases.
 - [x] Open [comparison PR #1](https://github.com/ChinYasukou/ds3500-final-project/pull/1).
 - [x] Obtain Sebastian's review on PR #1 and address his error-handling feedback.
 - [x] Obtain [Sebastian's follow-up review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#pullrequestreview-6115171886) and merge PR #1.
 - [x] Prepare a written comparison walkthrough and rehearsal guide.
-- [ ] Rehearse the live demonstration.
+- [x] Rehearse the live demonstration.
 
 ### Sebastian's standings feature checklist
 
@@ -415,7 +415,7 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Personally write and explain `test_east_conference_ordering_and_win_percentage` in `tests/test_standings.py`.
 - [x] Open [standings PR #2](https://github.com/ChinYasukou/ds3500-final-project/pull/2).
 - [x] Obtain [Jinghao's review](https://github.com/ChinYasukou/ds3500-final-project/pull/2#pullrequestreview-6115009414) and merge into `main`.
-- [ ] Prepare the live demonstration.
+- [x] Prepare the live demonstration.
 
 ### Zexian's leaderboards feature checklist
 
@@ -519,13 +519,13 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [x] API response caching uses all effective parameters and verified TTL behavior.
 - [x] Data validation, API errors, and UI failure/empty states are handled.
 - [x] Each feature has automated tests and an identified owner; guided/assisted work is described in the individual checklists.
-- [ ] Confirm Jinghao's test explanation before closing the personal test requirement.
+- [x] Confirm Jinghao's test explanation before closing the personal test requirement.
 - [x] Each feature has its owner's branch commits, a PR, and review by another team member.
 - [x] Zexian recorded his comparison-review participation in the README on Dec 1.
 - [x] Link [Zexian's comparison review](https://github.com/ChinYasukou/ds3500-final-project/pull/1#issuecomment-7420384758); he reported 95 passing tests and a successful local comparison UI check at the version he reviewed.
 - [x] README contains verified data attribution, download/import, setup, launch, and test instructions.
 - [x] Contribution table links actual features, tests, PRs, and reviews.
-- [ ] A teammate reproduces the application on the presentation computer.
+- [x] A teammate reproduces the application on the presentation computer.
 - [x] Progress Report submitted; Google Forms receipt verified Dec 1 at 3:41 p.m. Eastern.
 - [ ] Demo Testing, presentation, and final repository submissions are completed.
 
