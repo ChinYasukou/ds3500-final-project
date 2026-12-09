@@ -7,8 +7,10 @@ import streamlit as st
 
 if __package__:
     from .api_client import fetch_json
+    from .data_info import source_caption
 else:
     from api_client import fetch_json
+    from data_info import source_caption
 
 CONFERENCES = ["All", "East", "West"]
 COLORS = {"East": "#2D6CDF", "West": "#E89B38"}
@@ -82,10 +84,7 @@ def render_standings() -> None:
                 "Teams with equal win percentages are listed alphabetically. This is a "
                 "statistical ordering, not the NBA's official tiebreaker."
             )
-        st.caption(
-            f"{season} regular season · Data from [BoxScore Lab](https://boxscorelab.com/downloads/) "
-            "and NBA Stats."
-        )
+        st.caption(source_caption(season))
     except requests.Timeout:
         st.error("The standings request timed out. Check that the API is running, then refresh the page.")
     except requests.HTTPError as error:

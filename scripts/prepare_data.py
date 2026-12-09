@@ -18,7 +18,9 @@ MANIFEST_PATH = PROJECT_ROOT / "data/manifest.json"
 
 def prepare_data(source_dir: Path, output_dir: Path) -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-    source_tables = []
+    source_tables = {"teams": [], "players": []}
+    declared_seasons = set(manifest["seasons"])
+    seen_sources = set()
     for entry in manifest["files"]:
         path = source_dir / Path(entry["path"]).name
         content = path.read_bytes()
@@ -28,10 +30,21 @@ def prepare_data(source_dir: Path, output_dir: Path) -> None:
             records = list(csv.DictReader(handle))
         if len(records) != entry["rows"]:
             raise ValueError(f"Snapshot row count mismatch: {path}")
-        source_tables.append(records)
+        season, table = entry["season"], entry["table"]
+        if table not in source_tables or season not in declared_seasons:
+            raise ValueError(f"Unexpected source season or table: {path}")
+        if (season, table) in seen_sources:
+            raise ValueError(f"Duplicate source season/table: {season}, {table}")
+        if not records or {row["season"] for row in records} != {season}:
+            raise ValueError(f"Source rows differ from the pinned season: {path}")
+        seen_sources.add((season, table))
+        source_tables[table].extend(records)
+    expected_sources = {(season, table) for season in declared_seasons for table in source_tables}
+    if not declared_seasons or seen_sources != expected_sources:
+        raise ValueError("Every pinned season must have both team and player source files")
 
     teams = []
-    for row in source_tables[0]:
+    for row in source_tables["teams"]:
         if row["team"] not in EAST | WEST:
             raise ValueError(f"Unknown team code: {row['team']}")
         teams.append({
@@ -40,7 +53,7 @@ def prepare_data(source_dir: Path, output_dir: Path) -> None:
             "wins": row["wins"], "losses": row["losses"],
         })
     players = []
-    for row in source_tables[1]:
+    for row in source_tables["players"]:
         # The source has one full-season row per name and supplies no NBA player ID.
         # Use a reproducible snapshot ID, rejecting duplicate keys in validation.
         player_id = "bsl_" + hashlib.sha256(row["player_name"].encode("utf-8")).hexdigest()[:16]
@@ -54,8 +67,8 @@ def prepare_data(source_dir: Path, output_dir: Path) -> None:
             "assists_per_game": int(row["assists"]) / games,
         })
     tables = [validate_records(teams, "teams"), validate_records(players, "players")]
-    if {row["season"] for rows in tables for row in rows} != {manifest["season"]}:
-        raise ValueError("Source rows differ from the pinned season")
+    if any({row["season"] for row in rows} != declared_seasons for rows in tables):
+        raise ValueError("Team and player rows must cover every pinned season")
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, fields, rows in zip(("teams", "players"), (TEAM_FIELDS, PLAYER_FIELDS), tables):
         with (output_dir / f"{name}.csv").open("w", newline="", encoding="utf-8") as handle:

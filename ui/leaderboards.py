@@ -7,8 +7,10 @@ import streamlit as st
 
 if __package__:
     from .api_client import fetch_json
+    from .data_info import source_caption
 else:
     from api_client import fetch_json
+    from data_info import source_caption
 
 METRICS = {
     "points_per_game": "Points per game",
@@ -80,10 +82,7 @@ def render_leaderboards() -> None:
         )
         if frame[metric].duplicated().any():
             st.caption("Players with equal values are listed by player ID.")
-        st.caption(
-            f"{season} regular season · Data from [BoxScore Lab](https://boxscorelab.com/downloads/) "
-            "and NBA Stats."
-        )
+        st.caption(source_caption(season))
     except requests.Timeout:
         st.error("The leaderboard request timed out. Check that the API is running, then refresh the page.")
     except requests.HTTPError as error:

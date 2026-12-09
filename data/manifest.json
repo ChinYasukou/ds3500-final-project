@@ -1,24 +1,83 @@
 {
   "provider": "BoxScore Lab",
   "upstream": "NBA Stats / NBA.com",
-  "season": "2024-25",
   "season_type": "Regular Season",
-  "retrieved_date": "2026-11-25",
+  "retrieved_date": "2026-12-08",
   "license": "CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/",
   "source_page": "https://boxscorelab.com/downloads/",
   "files": [
     {
+      "path": "data/source/2022-23-team-standings.csv",
+      "url": "https://boxscorelab.com/downloads/2022-23-team-standings.csv",
+      "season": "2022-23",
+      "table": "teams",
+      "sha256": "02da13b246c0ed44bda6ca582043aaae6ebe508ef0c8b54592e28dcc4cec0623",
+      "rows": 30
+    },
+    {
+      "path": "data/source/2022-23-player-season-totals.csv",
+      "url": "https://boxscorelab.com/downloads/2022-23-player-season-totals.csv",
+      "season": "2022-23",
+      "table": "players",
+      "sha256": "71bc989c1eba07f17e4127468d691bf37fb084250ff0ab13faf53c5c7530947e",
+      "rows": 539
+    },
+    {
+      "path": "data/source/2023-24-team-standings.csv",
+      "url": "https://boxscorelab.com/downloads/2023-24-team-standings.csv",
+      "season": "2023-24",
+      "table": "teams",
+      "sha256": "d6ae0f046eb63be0166892bceb8be7da78568166494b9d051ae77c6458b039cd",
+      "rows": 30
+    },
+    {
+      "path": "data/source/2023-24-player-season-totals.csv",
+      "url": "https://boxscorelab.com/downloads/2023-24-player-season-totals.csv",
+      "season": "2023-24",
+      "table": "players",
+      "sha256": "c11f054cfb6d0f53b45332e136d1cb9927719db23c08e5a1903a4751a1d0f00e",
+      "rows": 572
+    },
+    {
       "path": "data/source/2024-25-team-standings.csv",
       "url": "https://boxscorelab.com/downloads/2024-25-team-standings.csv",
+      "season": "2024-25",
+      "table": "teams",
       "sha256": "674d4df1619e1b6eaa91c45c23c6726fba703022f0d64ecd177343ad8fa6f32f",
       "rows": 30
     },
     {
       "path": "data/source/2024-25-player-season-totals.csv",
       "url": "https://boxscorelab.com/downloads/2024-25-player-season-totals.csv",
+      "season": "2024-25",
+      "table": "players",
       "sha256": "1e40bcfa70ea7aa6ddeae1e854d43fbcbc8ee2eeacd48dabcfb0b8465ebf2a42",
       "rows": 569
+    },
+    {
+      "path": "data/source/2025-26-team-standings.csv",
+      "url": "https://boxscorelab.com/downloads/2025-26-team-standings.csv",
+      "season": "2025-26",
+      "table": "teams",
+      "sha256": "3b69cd18bc3ace82e32996eae0f770b394881603301e8b1c42977841b9eb6350",
+      "rows": 30
+    },
+    {
+      "path": "data/source/2025-26-player-season-totals.csv",
+      "url": "https://boxscorelab.com/downloads/2025-26-player-season-totals.csv",
+      "season": "2025-26",
+      "table": "players",
+      "sha256": "629839481dcb087aac9aa27f97fc1ef355cd93bc11e561b598ad680c38e446ee",
+      "rows": 582
     }
-  ]
+  ],
+  "seasons": [
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+  ],
+  "data_through": "2026-12-08",
+  "scope": "Completed regular seasons only; 2026-27 is excluded."
 }

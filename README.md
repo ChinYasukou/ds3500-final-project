@@ -2,7 +2,7 @@
 
 DS3500 final project · Team 29 · Interactive Visualization track
 
-An application for basketball fans to explore team records, find player statistical leaders, and compare two players in one completed NBA regular season.
+An application for basketball fans to explore team records, find player statistical leaders, and compare two players within any of four completed NBA regular seasons (2022–23 through 2025–26).
 
 [Setup and launch](#run-the-application-locally) · [Progress and remaining work](#verification-and-remaining-work) · [Troubleshooting](#troubleshooting) · [Contribution evidence](#final-handoff-checklist-and-contribution-evidence)
 
@@ -25,7 +25,7 @@ The shared setup and integrated application are available on `main`. Pull the la
 
 ## Scope and current status
 
-The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 2026. The repository includes the original snapshots and cleaned CSVs for **30 teams and 569 players**. Each teammate can rebuild SQLite from the committed files without a network request.
+The shared dataset covers the **2022–23, 2023–24, 2024–25, and 2025–26 completed regular seasons**, retrieved Dec 8, 2026. The repository includes eight original snapshots and cleaned CSVs for **120 team-season records and 2,262 player-season records**. The ongoing 2026–27 season is excluded. Each feature has its own season selector, ordered newest first and initially showing 2025–26. Each teammate can rebuild SQLite from the committed files without a network request.
 
 | Component | Status |
 | --- | --- |
@@ -43,11 +43,11 @@ The shared dataset is the **2024–25 regular season**, downloaded on Nov 25, 20
 | Player leaderboard API, controls, chart, table, and cache integration | Reviewed and merged into `main` via PR #3 |
 | Parameter-aware API response cache with 300-second TTL | Used by both selector endpoints and all three analysis endpoints |
 | Automated feature tests and peer review | Implemented; review links appear in the contribution table |
-| Personal test authorship/explanation and live demonstrations | Member confirmation and rehearsal remain open |
+| Personal test authorship/explanation and live demonstrations | Presentation complete; retain accurate individual test evidence |
 
 ### Progress checkpoint
 
-Updated Dec 4, 2026. Shared setup and all three features are reviewed and merged into `main`: comparison (PR #1), standings (PR #2), and leaderboards (PR #3). Team reproduction, personal test walkthroughs, and presentation/submission work remain.
+Updated Dec 9, 2026. Shared setup, all three features (comparison PR #1, standings PR #2, leaderboards PR #3), and the four-season expansion (PR #4) are implemented and reviewed. The live presentation and Demo Testing submission are complete. The remaining focus is final verification, documentation, individual peer evaluations, and the final repository submission.
 
 | Milestone | Status |
 | --- | --- |
@@ -55,29 +55,31 @@ Updated Dec 4, 2026. Shared setup and all three features are reviewed and merged
 | Verified dataset and reproducible database import | Complete |
 | Sebastian's standings feature and tests | Complete: 11 API tests and 10 UI tests; reviewed by Jinghao and merged through PR #2 |
 | Zexian's leaderboard feature and tests | Complete: 16 API cases and 11 UI cases; reviewed and merged through PR #3 |
-| Jinghao's comparison feature and tests | Complete: 13 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1. Personal test walkthrough pending |
-| Integrated feature validation and teammate reproduction | Latest main verified with an isolated import, all three charts/filters, and persisted logs; independent teammate reproduction remains open |
-| Live demonstration and demo-testing submission | Pending |
+| Jinghao's comparison feature and tests | Complete: 13 API cases and 11 UI cases; reviewed by Sebastian and merged through PR #1; personal test walkthrough completed |
+| Integrated feature validation and teammate reproduction | Complete: verified across all four seasons with isolated imports, all three charts/filters, persisted logs, and teammate reproduction |
+| Live demonstration and demo-testing submission | Complete, as reported by Jinghao |
 | Final contribution evidence and repository submission | Pending |
 
-This is 5 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
+This is 7 of 8 listed milestones completed. These milestones differ in size. Counts track deliverables and do not estimate grades or hours. Shared infrastructure tests are recorded separately from each member's own feature tests.
 
 ### Verification and remaining work
 
-The merged application passed **96 test cases** on Dec 3, 2026: 24 shared infrastructure/data/cache/logging cases, 24 comparison cases, 21 standings cases, and 27 leaderboard cases. Run `python -m pytest -q` to reproduce the suite.
+The four-season application passed **100 test cases** on Dec 8, 2026. This includes the previous 96 cases plus two multi-season preparation checks and two end-to-end API/UI checks. The new checks cover all four seasons, all three sections, cached results, each leaderboard metric, and conference counts. Run `python -m pytest -q` to reproduce the suite.
 
 Live checks rendered all three sections together and verified player selection, conference filtering, and leaderboard metric/threshold changes. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83; the UI slider intentionally stops at 82 for this regular-season snapshot. Comparison and leaderboard errors show HTTP status and API details, with a safe fallback for non-JSON responses. The initial shared setup was also checked in a separate project directory for checksums, repeatable imports, and service startup.
 
 | Remaining action | Owner | Status |
 | --- | --- | --- |
 | Application logging and saved test results | Jinghao coordinates shared setup | Complete: request/file/cache logging verified; JUnit report generated locally |
-| Comparison speaking draft and rehearsal guide | Jinghao | Prepared in `docs/jinghao-demo.md`; rehearsal not yet completed |
-| Personal comparison test requirement | Jinghao | Guided example entered and run Dec 3; independent adaptation and explanation remain unverified |
+| Comparison speaking draft and rehearsal guide | Jinghao | Complete: prepared in `docs/jinghao-demo.md` and rehearsed |
+| Personal comparison test requirement | Jinghao | Complete: guided example entered Dec 3; independent adaptation and explanation confirmed |
 | Confirm and explain the personal leaderboard test | Zexian | Done: AI-assisted as allowed by the instructor, explained by Zexian |
-| Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Open |
+| Reproduce setup and exercise all three features on the presentation computer | All members; one teammate runs the instructions independently | Complete |
 | Progress Report | Jinghao coordinates the team submission | Complete: Google Forms receipt verified for Dec 1, 2026 at 3:41 p.m. Eastern; submitted names and repository link checked |
-| Confirm presentation date/time limit and rehearse individual segments | All members | Open; check Canvas |
-| Demo Testing, final repository submission, and individual peer evaluations | Owners in the timeline below | Open |
+| Demo Testing | Team | Submitted, as reported by Jinghao |
+| Live presentation | All members | Completed, as reported by Jinghao |
+| Final repository submission and contribution evidence | Owners in the timeline below | Open |
+| Individual peer evaluations | Each member (due Dec 14) | Open |
 
 ## Architecture
 
@@ -94,7 +96,7 @@ The API owns database access and analysis. Streamlit requests results over HTTP 
 
 ## Run the application locally
 
-This repository contains the application code, not a hosted public website. A GitHub repository link opens the source; the Streamlit dashboard opens only while the local API and Streamlit processes are running. `localhost` refers to your own computer, so each teammate must start their own copy. No NBA API key is required: the app uses the committed 2024–25 snapshot imported into SQLite.
+This repository contains the application code, not a hosted public website. A GitHub repository link opens the source; the Streamlit dashboard opens only while the local API and Streamlit processes are running. `localhost` refers to your own computer, so each teammate must start their own copy. No NBA API key is required: the app uses the committed four-season snapshot imported into SQLite.
 
 ### First-time setup (macOS or Linux)
 
@@ -111,7 +113,7 @@ python -m scripts.import_data
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **30 teams and 569 players**. The current suite should report **96 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The current suite should report **100 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -126,7 +128,7 @@ git pull --ff-only origin main
 source .venv/bin/activate
 ```
 
-Install requirements again if they changed. Run `python -m scripts.import_data` if the database is missing or the committed dataset changed. Reimporting replaces the supplied season in one transaction; restart FastAPI afterward to clear its process-local cache.
+Install requirements again if they changed. Run `python -m scripts.import_data` if the database is missing or the committed dataset changed. Reimporting replaces the supplied seasons in one transaction; restart FastAPI afterward to clear its process-local cache.
 
 Keep **two terminals** open, both in the repository root:
 
@@ -154,14 +156,15 @@ Open **<http://localhost:8501>** in Chrome. Leave both terminals running while u
 | <http://127.0.0.1:8000/docs> | FastAPI's interactive endpoint documentation |
 | <http://127.0.0.1:8000/health> | Database readiness and row counts |
 
-For a successful connection, `/health` returns `{"status":"ok","teams":30,"players":569}`. These are local addresses, not shareable deployment links. If you choose different ports, use the matching addresses rather than a previous preview tab.
+For a successful connection, `/health` returns `{"status":"ok","teams":120,"players":2262}`. These are local addresses, not shareable deployment links. If you choose different ports, use the matching addresses rather than a previous preview tab.
 
 ### Check the three features
 
-1. **Player comparison:** starts with LeBron James and Stephen Curry. Search/select another player and confirm that both the grouped bars and statistics table update. The second selector excludes the first player.
-2. **Team standings:** switch between All, East, and West. The chart/table should contain 30 teams for All or 15 for one conference, ordered by win percentage. The dashed line marks 0.500; equal percentages follow alphabetical ordering rather than official NBA tiebreakers.
-3. **Player leaderboards:** choose points, rebounds, or assists per game, then adjust minimum games (1–82, default 20). The chart and table show up to 10 qualifying players, sorted by the selected statistic.
-4. Expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
+1. **Player comparison:** select a completed season (2025–26 is the default); starts with LeBron James and Stephen Curry. Search/select another player and confirm that both the grouped bars and statistics table update. The second selector excludes the first player.
+2. **Team standings:** select a season, then switch between All, East, and West. The chart/table should contain 30 teams for All or 15 for one conference, ordered by win percentage. The dashed line marks 0.500; equal percentages follow alphabetical ordering rather than official NBA tiebreakers.
+3. **Player leaderboards:** select a season, then choose points, rebounds, or assists per game, then adjust minimum games (1–82, default 20). The chart and table show up to 10 qualifying players, sorted by the selected statistic.
+4. Switch each section through 2025–26, 2024–25, 2023–24, and 2022–23. Player catalogs and results must follow that section's selected season; the other sections keep their own selection. Data captions show the retrieval date.
+5. Expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
 
 ### Stop, restart, or use different ports
 
@@ -231,7 +234,7 @@ Save machine-readable test results locally with:
 python -m pytest -q --junitxml=logs/test-results.xml
 ```
 
-On Dec 3, this command passed all **96 cases**, including five logging cases. This is evidence of automated checks, not confirmation of a teammate's reproduction or a completed personal test exercise.
+On Dec 8, this command passed all **100 cases**, including five logging cases and the multi-season preparation, API, cache, and UI checks.
 
 ## Repository layout
 
@@ -251,6 +254,7 @@ ui/
   leaderboards.py         Statistic picker, games slider, labeled bars, and leaderboard table
   standings.py            Conference filter, win-percentage bars, and standings table
   api_client.py           Shared HTTP JSON client with timeout
+  data_info.py            Shared season and snapshot attribution caption
 scripts/
   init_db.py              Create empty SQLite tables
   prepare_data.py         Verify snapshots and rebuild cleaned CSVs
@@ -262,7 +266,8 @@ data/
   templates/              Canonical CSV headers
 tests/
   test_foundation.py      Schema, readiness, and UI failure checks
-  test_shared_data.py     Validation, repeat imports, rollback, and snapshot checks
+  test_shared_data.py     Validation, multi-season preparation, repeat imports, rollback, and snapshot checks
+  test_multi_season.py    Four-season API/cache results and all three UI season selectors
   test_shared_api.py      Selectors, cache hits, expiration, capacity, and concurrency
   test_logging.py         File output, request errors, cache events, and query omission
   test_comparison.py      Comparison results, validation, SQL binding, and caching
@@ -276,27 +281,32 @@ docs/
 requirements.txt          Pinned Python dependencies
 ```
 
+Reimport after pulling this dataset expansion, then restart FastAPI to discard old cached season lists. The importer replaces all four supplied seasons in one transaction and preserves any custom seasons already stored; use a fresh database for exactly this four-season snapshot.
+
 The comparison, leaderboard, and standings routers are registered in `api/main.py`, with all three UI sections rendered in `ui/app.py`. Feature UI sections live under `ui/`. Shared fixes can go directly to `main` after validation; new feature work follows the branch/review workflow below.
 
 ## Data preparation and agreed fields
 
-Source attribution is **BoxScore Lab, data retrieved Nov 25, 2026, underlying statistics from NBA Stats / NBA.com**. The provider publishes the CSVs under **CC BY 4.0**. This project keeps the source snapshots and derives per-game averages and conference labels. [Source and reuse terms](https://boxscorelab.com/downloads/), [provider methodology](https://boxscorelab.com/methodology/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Source attribution is **BoxScore Lab, data retrieved Dec 8, 2026, underlying statistics from NBA Stats / NBA.com**. The provider publishes the CSVs under **CC BY 4.0**. This project keeps the source snapshots and derives per-game averages and conference labels. [Source and reuse terms](https://boxscorelab.com/downloads/), [provider methodology](https://boxscorelab.com/methodology/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-| Source file | Records | Contents |
-| --- | --- | --- |
-| `data/source/2024-25-team-standings.csv` | 30 | Team season records |
-| `data/source/2024-25-player-season-totals.csv` | 569 | One full-season record per player |
+| Completed season | Team records | Player records | Source files in `data/source/` |
+| --- | --- | --- | --- |
+| 2022–23 | 30 | 539 | `2022-23-team-standings.csv`, `2022-23-player-season-totals.csv` |
+| 2023–24 | 30 | 572 | `2023-24-team-standings.csv`, `2023-24-player-season-totals.csv` |
+| 2024–25 | 30 | 569 | `2024-25-team-standings.csv`, `2024-25-player-season-totals.csv` |
+| 2025–26 | 30 | 582 | `2025-26-team-standings.csv`, `2025-26-player-season-totals.csv` |
+| Total | 120 | 2,262 | Eight committed CSVs |
 
-`data/manifest.json` records the download URLs and exact SHA-256 hashes. The preparation script verifies hashes and row counts before converting the snapshots. The committed cleaned files let teammates import and develop offline after installing dependencies.
+`data/manifest.json` records the four included seasons, each file's table and season, download URLs, retrieval date, and exact SHA-256 hashes. Preparation requires one team file and one player file per declared season and rejects files whose rows belong to a different season; file order does not determine table type. The preparation script verifies hashes and row counts before converting the snapshots. The committed cleaned files let teammates import and develop offline after installing dependencies.
 
 | SQLite table | Fields | Uniqueness |
 | --- | --- | --- |
 | `teams` | `season`, `team_id`, `team_name`, `conference`, `wins`, `losses` | `(season, team_id)` |
 | `players` | `season`, `player_id`, `player_name`, `games_played`, `points_per_game`, `rebounds_per_game`, `assists_per_game` | `(season, player_id)` |
 
-Preparation renames source `team` to `team_id`, adds an explicit East/West mapping for all 30 teams, and derives each player's per-game values from season totals divided by games played. Keep full precision in SQLite and round when displaying values. Every team has 82 games, each conference has 15 teams, and the sum of wins and losses is 1,230 each.
+Preparation renames source `team` to `team_id`, adds an explicit East/West mapping for all 30 teams, and derives each player's per-game values from season totals divided by games played. Keep full precision in SQLite and round when displaying values. Within each season, every team has 82 games, each conference has 15 teams, and wins and losses each sum to 1,230.
 
-The source has one combined season row per player, including traded players. Player names are unique within this snapshot. Because the source does not supply NBA player IDs, preparation creates a deterministic `bsl_` ID from the first 16 hexadecimal characters of the player name's UTF-8 SHA-256 hash. These IDs are snapshot identifiers. A future source with duplicate names will require an updated identity mapping. The importer rejects duplicate keys. Preserve Unicode names such as Luka Dončić.
+The source has one combined season row per player, including traded players. Player names are unique within each season in this snapshot. The same name gets the same ID across seasons; `(season, player_id)` keeps the records separate. Because the source does not supply NBA player IDs, preparation creates a deterministic `bsl_` ID from the first 16 hexadecimal characters of the player name's UTF-8 SHA-256 hash. These IDs are snapshot identifiers. A future source with duplicate names will require an updated identity mapping. The importer rejects duplicate keys. Preserve Unicode names such as Luka Dončić.
 
 Derive team win percentage as `wins / (wins + losses)`. Import validation rejects missing fields, invalid season labels, negative counts, zero games played, non-finite averages, duplicate keys, and mismatched seasons between the files. Both files are validated before any data replacement. Import uses one transaction for both tables, preserves other seasons, and rolls back the replacement if a database operation fails.
 
@@ -331,7 +341,7 @@ The comparison, leaderboard, and standings endpoints are implemented. Agree on a
 | Leaderboards | `GET /leaderboards?season=2024-25&metric=points_per_game&min_games=20` | `season`, `metric`, `min_games`, and an `items` array of up to 10 players with `player_id`, `player_name`, `games_played`, and the selected metric | Whitelist the three metrics, apply games threshold before ranking, sort descending with player ID as a tie-breaker. |
 | Comparison | `GET /comparison?season=2024-25&player_a=ID_A&player_b=ID_B` | `season` and a `players` array in the requested A/B order, with IDs, names, games played, and the three per-game metrics | Return the selected players' values, reject duplicate selections, and report unknown player IDs. |
 
-Shared selectors are implemented. `GET /seasons` returns `{"items": ["2024-25"]}`. `GET /players?season=2024-25` returns `{"season": "2024-25", "items": [{"player_id": "...", "player_name": "..."}]}` with names ordered alphabetically. Use these IDs in the comparison request. Missing or malformed season parameters produce 422 and unknown seasons produce 404. Database failures produce 503.
+Shared selectors are implemented. `GET /seasons` returns `{"items": ["2025-26", "2024-25", "2023-24", "2022-23"]}`. `GET /players?season=2024-25` returns `{"season": "2024-25", "items": [{"player_id": "...", "player_name": "..."}]}` with names ordered alphabetically. Use these IDs in the comparison request. Missing or malformed season parameters produce 422 and unknown seasons produce 404. Database failures produce 503.
 
 Use `api.storage.fetch_rows(sql, parameters)` for read-only SQLite queries with bound values. Whitelist metric identifiers before choosing a SQL column. Use `ui.api_client.fetch_json(endpoint, params)` for UI requests. The client applies a five-second timeout, raises HTTP errors, and validates that JSON is an object. Each feature UI should catch these errors and display a useful message.
 
@@ -501,7 +511,7 @@ Jinghao's [feature walkthrough and rehearsal notes](docs/jinghao-demo.md) includ
 - Sebastian selects a conference, shows team records and the win-percentage chart, and explains the calculation and tie ordering.
 - Zexian switches the leaderboard metric and minimum games threshold, and explains why the leaders can change.
 - Jinghao selects two players, compares the three statistics, and explains the effect of different games played and roles.
-- Each member explains their implementation and test. Collectively explain the single-season scope, snapshot date, and the limits of comparing players using only per-game averages.
+- Each member explains their implementation and test. Collectively explain the four completed seasons, within-season comparisons, snapshot date, and the limits of comparing players using only per-game averages.
 
 ## Final handoff checklist and contribution evidence
 
@@ -527,8 +537,9 @@ The Nov 23 project overview allocates the final repository's 300 points to **ind
 - [x] Contribution table links actual features, tests, PRs, and reviews.
 - [x] A teammate reproduces the application on the presentation computer.
 - [x] Progress Report submitted; Google Forms receipt verified Dec 1 at 3:41 p.m. Eastern.
-- [ ] Demo Testing, presentation, and final repository submissions are completed.
+- [x] Demo Testing submitted and live presentation completed, as reported by Jinghao.
+- [ ] Final repository link submitted for the Final Deliverable.
 
 Project requirements are based on the course's **Final Project Overview**, updated Nov 23, 2026. The PDF is distributed through the course. Confirm subsequent changes and submission details in Canvas.
 
-Dec 3 check: the guided example `tests/test_comparison.py::test_swapping_players_keeps_their_statistics` is saved and passes, checking reversed selection order and the correct scoring average for each player. All 96 tests pass. Jinghao's independent modification and explanation remain open.
+Dec 3 check: the guided example `tests/test_comparison.py::test_swapping_players_keeps_their_statistics` was saved and passed (96 tests at that revision; 100 tests pass on the four-season snapshot), checking reversed selection order and the correct scoring average for each player.
