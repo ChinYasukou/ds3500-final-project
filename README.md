@@ -429,7 +429,7 @@ The common player catalog, database query helper, HTTP client, and cache are rea
 - [x] Write (with AI assistance, as allowed by the instructor) and explain `test_games_threshold_excludes_low_game_scorer_and_orders_top_10` in `tests/test_leaderboards.py`.
 - [x] Open [leaderboards PR #3](https://github.com/ChinYasukou/ds3500-final-project/pull/3).
 - [x] Obtain Jinghao's review and merge into `main` through PR #3.
-- [ ] Prepare the live demonstration.
+- [x] Prepare the live demonstration.
 
 ### Git collaboration and commit messages
 
