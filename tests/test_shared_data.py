@@ -129,10 +129,11 @@ def test_preparation_combines_manifest_seasons_independent_of_file_order(tmp_pat
             entries.append({"path": str(path), "season": season, "table": table,
                             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "rows": 1})
     manifest = tmp_path / "manifest.json"
-    manifest.write_text(json.dumps({"seasons": ["2023-24", "2024-25"], "files": list(reversed(entries))}))
+    manifest.write_text(json.dumps({"seasons": ["2023-24", "2024-25"], "files": list(reversed(entries))}), encoding="utf-8")
     monkeypatch.setattr(preparation, "MANIFEST_PATH", manifest)
     preparation.prepare_data(source, tmp_path / "out")
-    players = list(csv.DictReader((tmp_path / "out/players.csv").open()))
+    with (tmp_path / "out/players.csv").open(newline="", encoding="utf-8") as handle:
+        players = list(csv.DictReader(handle))
     assert [p["season"] for p in players] == ["2023-24", "2024-25"]
     assert [float(p["points_per_game"]) for p in players] == [20, 30]
     assert players[0]["player_id"] == players[1]["player_id"]
@@ -144,8 +145,10 @@ def test_preparation_combines_manifest_seasons_independent_of_file_order(tmp_pat
 def test_committed_data_contains_only_four_completed_seasons(tmp_path):
     preparation = importlib.import_module("scripts.prepare_data")
     preparation.prepare_data(ROOT / "data/source", tmp_path)
-    teams = list(csv.DictReader((tmp_path / "teams.csv").open()))
-    players = list(csv.DictReader((tmp_path / "players.csv").open()))
+    with (tmp_path / "teams.csv").open(newline="", encoding="utf-8") as handle:
+        teams = list(csv.DictReader(handle))
+    with (tmp_path / "players.csv").open(newline="", encoding="utf-8") as handle:
+        players = list(csv.DictReader(handle))
     expected = {"2022-23", "2023-24", "2024-25", "2025-26"}
     assert {r["season"] for r in teams} == expected
     assert {r["season"] for r in players} == expected
