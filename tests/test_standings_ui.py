@@ -157,3 +157,38 @@ def test_standings_page_reports_unexpected_response(monkeypatch):
     page = run_page()
     assert not page.exception
     assert "unexpected standings data" in page.error[0].value
+
+
+@pytest.mark.parametrize("payload, status, expected", [
+    ({"detail": "Season not found"}, 404, "Season not found"),
+    ({"detail": [{"msg": "Invalid conference"}]}, 422, "Invalid conference"),
+    (None, 502, "No error details were returned."),
+])
+def test_standings_displays_api_detail_or_safe_fallback(api_calls, monkeypatch, payload, status, expected):
+    get = requests.get
+
+    def fail(url, **kwargs):
+        if urlparse(url).path == "/standings":
+            response = response_for(payload, status)
+            if payload is None:
+                response._content = b"<html>Bad gateway</html>"
+            return response
+        return get(url, **kwargs)
+
+    monkeypatch.setattr(requests, "get", fail)
+    page = run_page()
+    assert not page.exception
+    assert f"HTTP {status}" in page.error[0].value
+    assert expected in page.error[0].value
+    assert "<html>" not in page.error[0].value
+
+
+def test_standings_handles_http_error_without_response(monkeypatch):
+    def fail(*args, **kwargs):
+        raise requests.HTTPError("No response")
+
+    monkeypatch.setattr(requests, "get", fail)
+    page = run_page()
+    assert not page.exception
+    assert "HTTP unknown" in page.error[0].value
+    assert "No error details were returned." in page.error[0].value
