@@ -21,7 +21,7 @@ Each member implemented, tested, and demonstrated one new feature beyond MPs 1�
 Notes on the evidence:
 
 - **PR #3** was opened from Jinghao's GitHub account on Zexian's behalf. The five feature commits on `feature/player-leaderboards` are authored by Zexian. Jinghao reviewed the PR in comments before merging rather than with a formal GitHub approval, and added one follow-up commit for leaderboard error details. Zexian [reviewed that follow-up commit](https://github.com/ChinYasukou/ds3500-final-project/pull/3#issuecomment-7329467629) after the merge.
-- **Jinghao's personal test** was written by Jinghao on Dec 3 from a guided example. It checks that reversing the selection order keeps each player's own statistics.
+- **Jinghao's personal test** was entered and run by Jinghao on Dec 3 from a guided example. It checks that reversing the selection order keeps each player's own statistics.
 - **Zexian's personal test** was written with AI assistance, as allowed by the instructor, and explained by Zexian.
 - **Shared work** (application shell, data import, selector endpoints, HTTP client, cache, and logging) is separate from the three individual features. The four-season expansion was developed on `feature/completed-season-selection` by Jinghao and Sebastian and [approved by Zexian](https://github.com/ChinYasukou/ds3500-final-project/pull/4) before merging through PR #4.
 
@@ -30,7 +30,7 @@ Each member also owns the broader test files for their feature:
 | Feature | API tests | UI tests |
 | --- | --- | --- |
 | Player comparison (Jinghao) | `tests/test_comparison.py` (13 cases) | `tests/test_comparison_ui.py` (11 cases) |
-| Team standings (Sebastian) | `tests/test_standings.py` (11 cases) | `tests/test_standings_ui.py` (10 cases) |
+| Team standings (Sebastian) | `tests/test_standings.py` (11 cases) | `tests/test_standings_ui.py` (14 cases) |
 | Player leaderboards (Zexian) | `tests/test_leaderboards.py` (16 cases) | `tests/test_leaderboards_ui.py` (11 cases) |
 
 ### Feature details
@@ -72,7 +72,7 @@ python -m scripts.import_data
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **100 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **106 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -160,7 +160,7 @@ Relative database paths resolve from the working directory.
 python -m pytest -q
 ```
 
-The suite has **100 test cases** and passes on the four-season snapshot. To save machine-readable results:
+The suite has **106 test cases** and passes on the four-season snapshot. To save machine-readable results:
 
 ```bash
 python -m pytest -q --junitxml=logs/test-results.xml
@@ -172,11 +172,11 @@ python -m pytest -q --junitxml=logs/test-results.xml
 | `tests/test_shared_data.py` | 12 | Validation, multi-season preparation, repeat imports, rollback, and snapshot checks |
 | `tests/test_shared_api.py` | 4 | Selectors, cache hits, expiration, capacity, and concurrency |
 | `tests/test_logging.py` | 5 | File output, request errors, cache events, and query omission |
-| `tests/test_multi_season.py` | 2 | Four-season API/cache results and all three UI season selectors |
+| `tests/test_multi_season.py` | 4 | Four-season API/cache results, all three season selectors, and rookie selection reset when switching seasons |
 | `tests/test_comparison.py` | 13 | Comparison results, validation, SQL binding, and caching |
 | `tests/test_comparison_ui.py` | 11 | Player selection, displayed values, chart, and failure states |
 | `tests/test_standings.py` | 11 | Conference filtering, win percentage, tie order, validation, and caching |
-| `tests/test_standings_ui.py` | 10 | Conference changes, displayed values, tie note, and failure states |
+| `tests/test_standings_ui.py` | 14 | Conference changes, values, tie note, API error details, non-JSON fallback, and missing error responses |
 | `tests/test_leaderboards.py` | 16 | Games threshold, top-10 ordering, tie-breaks, validation, and caching |
 | `tests/test_leaderboards_ui.py` | 11 | Leaderboard controls, chart, table, and error states |
 
@@ -248,7 +248,7 @@ The dataset covers the **2022–23, 2023–24, 2024–25, and 2025–26 complete
 
 Preparation renames source `team` to `team_id`, adds an explicit East/West mapping for all 30 teams, and derives each player's per-game values from season totals divided by games played. SQLite keeps full precision and the UI rounds for display. Within each season, every team has 82 games, each conference has 15 teams, and wins and losses each sum to 1,230.
 
-The source has one combined season row per player, including traded players. Because the source does not supply NBA player IDs, preparation creates a deterministic `bsl_` ID from the first 16 hexadecimal characters of the player name's UTF-8 SHA-256 hash. The same name gets the same ID across seasons, and `(season, player_id)` keeps the records separate. Player names are unique within each season in this snapshot; a future source with duplicate names would need an updated identity mapping. Unicode names such as Luka Dončić are preserved.
+The source has one combined season row per player, including traded players. Because the source does not supply NBA player IDs, preparation creates a deterministic `bsl_` ID from the first 16 hexadecimal characters of the player name's UTF-8 SHA-256 hash. The exact same source name gets the same ID across seasons, and `(season, player_id)` keeps the records separate. Source spelling changes (for example, Jonas Valančiūnas versus Jonas Valanciunas, or Bobby Portis versus Bobby Portis Jr.) produce different IDs for the same person. These IDs are not a cross-season identity mapping; the current features compare players within one season. Player names are unique within each season in this snapshot; a future source with duplicate names would need an updated identity mapping. Unicode names such as Luka Dončić are preserved.
 
 Import validation rejects missing fields, invalid season labels, negative counts, zero games played, non-finite averages, duplicate keys, and mismatched seasons between the files. Both files are validated before any data replacement. Import uses one transaction for both tables, preserves other seasons, and rolls back the replacement if a database operation fails.
 

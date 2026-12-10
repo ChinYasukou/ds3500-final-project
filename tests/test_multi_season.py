@@ -79,3 +79,45 @@ def test_all_three_ui_sections_switch_between_completed_seasons(snapshot_client,
             assert len(page.get("vega_lite_chart")) == 3
             assert len(page.dataframe) == 3
         assert all("2026-12-08" in c.value for c in page.caption if "BoxScore Lab" in c.value)
+
+
+@pytest.mark.parametrize("selector", ["comparison_player_a", "comparison_player_b"])
+def test_switching_seasons_resets_players_missing_from_new_catalog(snapshot_client, monkeypatch, selector):
+    client, _ = snapshot_client
+    names = {p["player_name"]: p["player_id"] for p in client.get("/players", params={"season": "2025-26"}).json()["items"]}
+    cooper = names["Cooper Flagg"]
+    luka = names["Luka Dončić"]
+    comparison_calls = []
+
+    def get(url, params=None, timeout=None):
+        path = urlparse(url).path
+        if path == "/comparison":
+            comparison_calls.append(dict(params))
+        reply = client.get(path, params=params)
+        response = requests.Response()
+        response.status_code = reply.status_code
+        response._content = reply.content
+        return response
+
+    monkeypatch.setattr(requests, "get", get)
+    page = AppTest.from_file(ROOT / "ui/app.py", default_timeout=15).run()
+    # Keep one player who exists in both seasons and one rookie who does not.
+    other = "comparison_player_b" if selector.endswith("_a") else "comparison_player_a"
+    page.selectbox(other).set_value(luka).run()
+    page.selectbox(selector).set_value(cooper).run()
+    assert not page.exception
+    assert "Cooper Flagg" in page.dataframe[0].value.columns
+    page.selectbox("comparison_season").set_value("2024-25").run()
+    assert not page.exception
+    assert not page.error
+    assert "Cooper Flagg" not in page.selectbox(selector).options
+    assert "Cooper Flagg" not in page.dataframe[0].value.columns
+    catalog = {p["player_id"] for p in client.get("/players", params={"season": "2024-25"}).json()["items"]}
+    latest = comparison_calls[-1]
+    assert latest["season"] == "2024-25"
+    assert latest["player_a"] in catalog and latest["player_b"] in catalog
+    assert latest["player_a"] != latest["player_b"]
+    assert cooper not in [latest["player_a"], latest["player_b"]]
+    assert luka in [latest["player_a"], latest["player_b"]]
+    assert page.selectbox("standings_season").value == "2025-26"
+    assert page.selectbox("leaderboards_season").value == "2025-26"
