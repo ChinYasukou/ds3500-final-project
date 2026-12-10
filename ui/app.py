@@ -11,6 +11,7 @@ if __package__:
     from .standings import render_standings
     from .style import apply_style
     from .replay import render_replay, GAME_SNAPSHOT
+    from .team_trends import render_team_trends
 else:
     from api_client import fetch_json
     from comparison import render_comparison
@@ -19,6 +20,7 @@ else:
     from standings import render_standings
     from style import apply_style
     from replay import render_replay, GAME_SNAPSHOT
+    from team_trends import render_team_trends
 
 st.set_page_config(page_title="NBA Interactive Dashboard", page_icon="🏀", layout="wide")
 apply_style()
@@ -47,8 +49,8 @@ with st.sidebar:
             except (ValueError, KeyError, TypeError):
                 st.error("The API returned an unexpected health response. Check the API logs.")
 
-sections = st.tabs(["Player Comparison", "Team Standings", "Leaderboards", "Season Replay"])
-for tab, render_section in zip(sections, (render_comparison, render_standings, render_leaderboards, render_replay)):
+sections = st.tabs(["Player Comparison", "Team Standings", "Leaderboards", "Season Replay", "Team Trends"])
+for tab, render_section in zip(sections, (render_comparison, render_standings, render_leaderboards, render_replay, render_team_trends)):
     with tab:
         st.space("small")
         render_section()

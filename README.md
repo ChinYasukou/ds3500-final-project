@@ -73,7 +73,7 @@ python -m scripts.import_games
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **133 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **143 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -109,13 +109,14 @@ If you pull changes later, reinstall requirements if they changed and run `pytho
 
 ### Check the dashboard features
 
-Use the **Player Comparison**, **Team Standings**, **Leaderboards**, and **Season Replay** tabs. Each tab keeps its own season and filters. The comparison shows blue/orange player cards with per-game values and signed differences (this player minus the other player); differences are descriptive, not an overall player rating. Charts show value labels directly.
+Use the **Player Comparison**, **Team Standings**, **Leaderboards**, **Season Replay**, and **Team Trends** tabs. Each tab keeps its own season and filters. The comparison shows blue/orange player cards with per-game values and signed differences (this player minus the other player); differences are descriptive, not an overall player rating. Comparison, standings, and leaderboard charts show value labels directly; trend charts provide hover details.
 
 1. **Player comparison:** select a completed season (2025–26 is the default); the section starts with LeBron James and Stephen Curry. Search/select another player and confirm that both the grouped bars and statistics table update. The second selector excludes the first player.
 2. **Team standings:** select a season, then switch between All, East, and West. The chart/table should contain 30 teams for All or 15 for one conference, ordered by win percentage. The dashed line marks 0.500; equal percentages follow alphabetical ordering rather than official NBA tiebreakers.
 3. **Player leaderboards:** select a season, then choose points, rebounds, or assists per game, then adjust minimum games (1–82, default 20). The chart and table show up to 10 qualifying players, sorted by the selected statistic.
 4. Switch each section through 2025–26, 2024–25, 2023–24, and 2022–23. Player catalogs and results follow that section's selected season; the other sections keep their own selection. Data captions show the retrieval date.
 5. **Season Replay:** select a season/conference, drag the game-date slider, or use Play/Pause and Start/End. Select up to six teams to follow their rank history. The left chart shows the top 10 on the selected date; expand the full standings table to see all teams.
+6. **Team Trends:** choose a team and the seasons to compare, switch between win percentage, scoring, opponent scoring, and league rank, then download the selected table as CSV.
 6. In the sidebar, expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
 
 ### Stop, restart, or use different ports
@@ -164,7 +165,7 @@ Relative database paths resolve from the working directory.
 python -m pytest -q
 ```
 
-The suite has **133 test cases** and passes on the four-season snapshot. To save machine-readable results:
+The suite has **143 test cases** and passes on the four-season snapshot. To save machine-readable results:
 
 ```bash
 python -m pytest -q --junitxml=logs/test-results.xml
@@ -172,6 +173,8 @@ python -m pytest -q --junitxml=logs/test-results.xml
 
 | Test file | Cases | What it covers |
 | --- | --- | --- |
+| `tests/test_team_trends.py` | 6 | Unique team catalog, chronological records, league-wide ranks, complete-game scoring, validation, and cache isolation |
+| `tests/test_team_trends_ui.py` | 4 | Team/season selection, missing scoring, empty filters, and connection errors |
 | `tests/test_replay.py` | 7 | Cumulative records, unplayed teams, conference/season cache isolation, validation, and game storage |
 | `tests/test_game_import.py` | 10 | Source verification, paired scores, final-record reconciliation, repeat imports, stale-data clearing, and rollback |
 | `tests/test_replay_ui.py` | 5 | Date changes, play/pause, elapsed-time guard, end stopping, filters, and missing-data handling |
@@ -209,6 +212,7 @@ api/
   leaderboards.py         Cached top-10 players for one statistic after a games filter
   standings.py            Cached conference standings ordered by win percentage
   replay.py               Cached standings history reconstructed from team-game results
+  team_trends.py          Cross-season records, league ranks, and scoring averages
   storage.py              SQLite initialization and read-only SQL helper
   cache.py                Shared bounded TTL response cache
   logging_setup.py        Terminal and rotating file logging
@@ -219,6 +223,7 @@ ui/
   leaderboards.py         Statistic picker, games slider, labeled bars, and leaderboard table
   standings.py            Conference filter, win-percentage bars, and standings table
   replay.py               Date slider, timed playback, current standings and rank history
+  team_trends.py          Team/season selection, metric trends, and CSV export
   api_client.py           Shared HTTP JSON client with timeout
   data_info.py            Shared season and snapshot attribution caption
   style.py                Responsive layout and blue/orange comparison card styling
@@ -294,10 +299,18 @@ This post-presentation enhancement reconstructs records from **9,840 team-game r
 
 Playback advances one game date per second using a Streamlit fragment and monotonic clock, pauses when dragging the slider or changing season/conference, and stops at the end. Other interactions do not skip dates. The trend chart includes only dates through the selected frame. If game data is absent, the replay shows an availability message while the original features continue working.
 
+## Team season trends
+
+The **Team Trends** tab compares one franchise across the available completed seasons. Records and win percentage come from season totals. Scoring and opponent-scoring averages come from the team’s game results and are returned only when the game count matches the full season record; missing averages appear as —, never zero. Selecting seasons changes both the chart and CSV export. Summary cards describe the latest selected season.
+
+League ranks are computed against every team in each season before filtering the selected franchise. Equal win percentages are ordered alphabetically, matching the standings view rather than official NBA tiebreakers. The rank chart places rank 1 at the top; each metric uses its own scale. The same stored team ID links a franchise across seasons.
+
 ## API endpoints
 
 | Endpoint | Purpose |
 | --- | --- |
+| `GET /teams` | Unique team IDs and latest available names across seasons |
+| `GET /teams/history?team_id=BOS` | Chronological team records, league ranks, and complete-game scoring averages |
 | `GET /standings/history?season=&conference=` | Cumulative standings and statistical ranks on every game date |
 | `GET /health` | Database readiness and current row counts (never cached) |
 | `GET /seasons` | `{"items": ["2025-26", "2024-25", "2023-24", "2022-23"]}` |
@@ -312,7 +325,7 @@ The UI calls the API through `ui.api_client.fetch_json`, which applies a five-se
 
 ## API response caching
 
-`api/cache.py` implements a thread-safe, process-local response cache with a **300-second TTL** and a maximum of **256 entries**. `/seasons`, `/players`, `/comparison`, `/standings`, `/standings/history`, and `/leaderboards` use it after request validation and default handling.
+`api/cache.py` implements a thread-safe, process-local response cache with a **300-second TTL** and a maximum of **256 entries**. `/seasons`, `/players`, `/comparison`, `/standings`, `/standings/history`, `/teams`, `/teams/history`, and `/leaderboards` use it after request validation and default handling.
 
 ```python
 from api.cache import query_cache_key, response_cache
@@ -325,6 +338,8 @@ result = response_cache.get_or_compute(key, calculate_standings)
 
 | Endpoint | Cache key parameters |
 | --- | --- |
+| `/teams` | none |
+| `/teams/history` | team_id |
 | `/seasons` | none |
 | `/players` | season |
 | `/standings` | season, conference |
