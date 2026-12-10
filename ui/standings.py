@@ -21,8 +21,8 @@ def standings_chart(frame: pd.DataFrame) -> alt.Chart:
     plus a dashed .500 line."""
     base = alt.Chart(frame).encode(
         x=alt.X("win_pct:Q", title="Win percentage", scale=alt.Scale(domain=[0, 1])),
-        # sort=None keeps the order the API returned instead of sorting by name.
-        y=alt.Y("team_name:N", sort=None, title=None,
+        # Pin the current order so live Vega updates cannot retain an older domain.
+        y=alt.Y("team_name:N", sort=frame["team_name"].tolist(), title=None,
                 axis=alt.Axis(labelLimit=0, labelOverlap=False, labelFontSize=12)),
         # Bars and value labels share the conference color, which stays readable
         # on both Streamlit's light and dark backgrounds.

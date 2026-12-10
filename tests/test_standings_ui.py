@@ -192,3 +192,9 @@ def test_standings_handles_http_error_without_response(monkeypatch):
     assert not page.exception
     assert "HTTP unknown" in page.error[0].value
     assert "No error details were returned." in page.error[0].value
+
+
+def test_standings_chart_explicitly_keeps_current_rank_order(api_calls):
+    page = run_page()
+    chart = json.loads(page.get("vega_lite_chart")[0].proto.spec)
+    assert chart["layer"][0]["encoding"]["y"]["sort"] == [t["team_name"] for t in TEAMS]

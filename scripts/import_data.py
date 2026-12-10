@@ -81,6 +81,8 @@ def import_data(teams_path: Path, players_path: Path, database: Path) -> dict:
         # Explicit BEGIN keeps both deletions and both insertions in one transaction.
         connection.execute("BEGIN IMMEDIATE")
         for season in sorted(seasons):
+            # Imported totals may change; do not retain replay rows from an older snapshot.
+            connection.execute("DELETE FROM team_games WHERE season = ?", (season,))
             connection.execute("DELETE FROM teams WHERE season = ?", (season,))
             connection.execute("DELETE FROM players WHERE season = ?", (season,))
         connection.executemany(

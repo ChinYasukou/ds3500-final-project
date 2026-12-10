@@ -27,8 +27,8 @@ def leaderboard_chart(frame: pd.DataFrame, metric: str) -> alt.Chart:
     title = METRICS[metric]
     base = alt.Chart(frame).encode(
         x=alt.X(f"{metric}:Q", title=title),
-        # sort=None keeps the API's ranking instead of sorting names alphabetically.
-        y=alt.Y("player_name:N", sort=None, title=None,
+        # Pin the current ranking even when the chart reuses an earlier data domain.
+        y=alt.Y("player_name:N", sort=frame["player_name"].tolist(), title=None,
                 axis=alt.Axis(labelLimit=0, labelOverlap=False, labelFontSize=12)),
     )
     bars = base.mark_bar(color=BAR_COLOR).encode(

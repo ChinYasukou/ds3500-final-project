@@ -135,7 +135,7 @@ def test_interface_tabs_keep_all_features_available_and_health_in_sidebar(snapsh
 
     monkeypatch.setattr(requests, "get", get)
     page = AppTest.from_file(ROOT / "ui/app.py", default_timeout=15).run()
-    assert [tab.label for tab in page.tabs] == ["Player Comparison", "Team Standings", "Leaderboards"]
+    assert [tab.label for tab in page.tabs] == ["Player Comparison", "Team Standings", "Leaderboards", "Season Replay"]
     assert len(page.tabs[0].metric) == 6
     assert len(page.tabs[1].radio) == 1
     assert len(page.tabs[2].slider) == 1
