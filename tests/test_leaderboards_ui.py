@@ -181,3 +181,9 @@ def test_leaderboard_page_handles_non_json_http_error(monkeypatch):
     assert "HTTP 502" in page.error[0].value
     assert "No error details were returned" in page.error[0].value
     assert "<html>" not in page.error[0].value
+
+
+def test_leaderboard_chart_explicitly_keeps_current_rank_order(api_calls):
+    page = run_page()
+    chart = json.loads(page.get("vega_lite_chart")[0].proto.spec)
+    assert chart["layer"][0]["encoding"]["y"]["sort"] == page.dataframe[0].value["Player"].tolist()

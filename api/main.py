@@ -8,6 +8,8 @@ from api.catalog import router as catalog_router
 from api.comparison import router as comparison_router
 from api.leaderboards import router as leaderboards_router
 from api.standings import router as standings_router
+from api.replay import router as replay_router
+from api.team_trends import router as team_trends_router
 from api.storage import fetch_rows
 from api.logging_setup import configure_logging, log_request
 
@@ -23,6 +25,8 @@ app.include_router(catalog_router)
 app.include_router(comparison_router)
 app.include_router(leaderboards_router)
 app.include_router(standings_router)
+app.include_router(replay_router)
+app.include_router(team_trends_router)
 
 
 @app.get("/health")

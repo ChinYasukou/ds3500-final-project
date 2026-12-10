@@ -19,3 +19,16 @@ CREATE TABLE IF NOT EXISTS players (
     assists_per_game REAL NOT NULL CHECK (assists_per_game >= 0),
     PRIMARY KEY (season, player_id)
 );
+
+-- One row per team's view of a regular-season game; both sides are imported.
+CREATE TABLE IF NOT EXISTS team_games (
+    season TEXT NOT NULL,
+    team_id TEXT NOT NULL,
+    game_date TEXT NOT NULL,
+    opponent_id TEXT NOT NULL,
+    points INTEGER NOT NULL CHECK (points >= 0),
+    opponent_points INTEGER NOT NULL CHECK (opponent_points >= 0),
+    PRIMARY KEY (season, team_id, game_date),
+    CHECK (team_id <> opponent_id),
+    CHECK (points <> opponent_points)
+);

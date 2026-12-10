@@ -21,12 +21,18 @@ METRICS = {
 
 def render_comparison() -> None:
     st.subheader("Player comparison")
+    st.caption("Choose two players from the same season. Values below are per game.")
     try:
         seasons = fetch_json("/seasons")["items"]
         if not seasons:
             st.info("No seasons available. Import the shared dataset and refresh the page.")
             return
-        season = st.selectbox("Season", seasons, key="comparison_season")
+        with st.container(border=True):
+            season_column, note_column = st.columns([1, 2], vertical_alignment="bottom")
+            with season_column:
+                season = st.selectbox("Season", seasons, key="comparison_season")
+            with note_column:
+                st.caption("Completed regular seasons · Both players use the selected season.")
         players = fetch_json("/players", {"season": season})["items"]
         if len(players) < 2:
             st.info("At least two players are needed to compare this season.")
@@ -51,6 +57,24 @@ def render_comparison() -> None:
             "/comparison", {"season": season, "player_a": player_a, "player_b": player_b}
         )
         compared = result["players"]
+        for index, column in enumerate(st.columns(2, gap="medium")):
+            player, opponent = compared[index], compared[1 - index]
+            with column, st.container(border=True, key=f"player-{'a' if index == 0 else 'b'}-card"):
+                st.subheader(player["player_name"])
+                st.caption(f"{season} · {player['games_played']} games played")
+                for metric_column, (field, label) in zip(st.columns(3), METRICS.items()):
+                    difference = round(player[field] - opponent[field], 1)
+                    # Avoid displaying a negative zero after rounding small differences.
+                    if difference == 0:
+                        difference = 0.0
+                    with metric_column:
+                        st.metric(
+                            label.replace(" per game", ""), f"{player[field]:.1f}",
+                            f"{difference:+.1f} vs {opponent['player_name']}",
+                            delta_color="off", delta_arrow="off",
+                            help=f"{label}. Difference is this player minus the other selected player.",
+                        )
+        st.caption("Differences show each player minus the other player; they are not a rating of overall ability.")
         chart_rows = []
         table_data = {"Statistic": [*METRICS.values(), "Games played"]}
         for player in compared:
@@ -62,16 +86,21 @@ def render_comparison() -> None:
                     "Average": player[field], "Games played": player["games_played"],
                 })
         selected_names = [player["player_name"] for player in compared]
-        chart = alt.Chart(pd.DataFrame(chart_rows)).mark_bar().encode(
+        base = alt.Chart(pd.DataFrame(chart_rows)).encode(
             x=alt.X("Statistic:N", sort=list(METRICS.values()), title=None, axis=alt.Axis(labelAngle=0)),
             xOffset=alt.XOffset("Player:N", sort=selected_names),
             y=alt.Y("Average:Q", title="Per game", scale=alt.Scale(zero=True)),
             color=alt.Color(
                 "Player:N", scale=alt.Scale(domain=selected_names, range=["#2D6CDF", "#E89B38"]),
-                legend=alt.Legend(title=None, orient="top"),
+                legend=alt.Legend(title=None, orient="top", columns=2, labelLimit=0),
             ),
             tooltip=["Player:N", "Statistic:N", alt.Tooltip("Average:Q", format=".1f"), "Games played:Q"],
-        ).properties(height=330)
+        )
+        bars = base.mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        labels = base.mark_text(dy=-9, fontSize=12, fontWeight=600).encode(
+            text=alt.Text("Average:Q", format=".1f")
+        )
+        chart = (bars + labels).properties(height=300, padding={"top": 20, "right": 16})
         st.altair_chart(chart, width="stretch")
         st.dataframe(pd.DataFrame(table_data), hide_index=True, width="stretch")
         st.caption("Per-game averages do not adjust for playing time, role, or pace.")

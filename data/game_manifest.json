@@ -1,0 +1,45 @@
+{
+  "provider": "BoxScore Lab",
+  "upstream": "NBA Stats / NBA.com",
+  "seasons": [
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+  ],
+  "season_type": "Regular Season",
+  "retrieved_date": "2026-12-10",
+  "source_page": "https://boxscorelab.com/downloads/",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "files": [
+    {
+      "season": "2022-23",
+      "path": "data/source/2022-23-team-game-results.csv",
+      "url": "https://boxscorelab.com/downloads/2022-23-team-game-results.csv",
+      "sha256": "40b9a2c4f50d040396c53a45e86d174dcfcb0af3d8105a1c53f33432cf088a86",
+      "rows": 2460
+    },
+    {
+      "season": "2023-24",
+      "path": "data/source/2023-24-team-game-results.csv",
+      "url": "https://boxscorelab.com/downloads/2023-24-team-game-results.csv",
+      "sha256": "3f181cbcc8bda22aa878e59e34f638fc10961a9af9b6aaf2d622cccb8028afce",
+      "rows": 2460
+    },
+    {
+      "season": "2024-25",
+      "path": "data/source/2024-25-team-game-results.csv",
+      "url": "https://boxscorelab.com/downloads/2024-25-team-game-results.csv",
+      "sha256": "61d696baa530a865f06169be4cfc0992de731c400317e484f9fa146cd6c2321b",
+      "rows": 2460
+    },
+    {
+      "season": "2025-26",
+      "path": "data/source/2025-26-team-game-results.csv",
+      "url": "https://boxscorelab.com/downloads/2025-26-team-game-results.csv",
+      "sha256": "f2872cc98025595469847db9da3210521d7ea52ab5d43ce39ffd4f1e6ffbacf1",
+      "rows": 2460
+    }
+  ]
+}
