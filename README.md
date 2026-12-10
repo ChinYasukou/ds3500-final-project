@@ -222,8 +222,6 @@ data/
   processed/              Committed canonical team and player CSVs
   templates/              Canonical CSV headers
 tests/                    Automated tests (see the table above)
-docs/
-  jinghao-demo.md         Comparison feature walkthrough and test exercise
 requirements.txt          Pinned Python dependencies
 ```
 
