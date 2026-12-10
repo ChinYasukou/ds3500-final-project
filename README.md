@@ -2,11 +2,24 @@
 
 DS3500 final project · Team 29 · Interactive Visualization track
 
-An application for basketball fans to explore team records, find player statistical leaders, and compare two players within any of four completed NBA regular seasons (2022–23 through 2025–26).
+An application for basketball fans to compare players, explore team standings and player leaders, replay standings through a season, and compare a team across four completed NBA regular seasons (2022–23 through 2025–26).
 
 A Streamlit dashboard sends HTTP requests to a FastAPI server. The server queries a SQLite database built from committed NBA data snapshots, caches repeated analyses, and returns JSON that Streamlit renders as charts and tables.
 
 [Team features](#team-features-and-contribution-evidence) · [Setup and launch](#run-the-application-locally) · [Tests](#run-the-tests) · [Data](#data-source-and-preparation) · [API](#api-endpoints) · [Caching](#api-response-caching) · [Limitations](#limitations)
+
+## Current status
+
+All five dashboard tabs are available on `main`. The interface improvements, Season Replay, and Team Trends were merged on Dec 10, 2026 in [commit `8c1afda`](https://github.com/ChinYasukou/ds3500-final-project/commit/8c1afda49ed58edb6509cb7235700c1b47134cd7). The application runs locally using two services; see [setup and launch](#run-the-application-locally).
+
+- [x] Original three member features and teammate review records
+- [x] Four completed seasons, shared data import, API caching, and logging
+- [x] Tabbed interface and player comparison summary cards
+- [x] Season Replay with date controls, playback, and team rank histories
+- [x] Team Trends with season filters, scoring/rank charts, and CSV export
+- [x] 143 automated tests passing after the merge
+
+These checks describe the repository implementation, not the status of the final Canvas submission.
 
 ## Team features and contribution evidence
 
@@ -73,7 +86,7 @@ python -m scripts.import_games
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **143 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The season-total import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The game import adds **9,840 team-game rows across four seasons**; each matchup has one row per team. The test suite should report **143 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -117,7 +130,7 @@ Use the **Player Comparison**, **Team Standings**, **Leaderboards**, **Season Re
 4. Switch each section through 2025–26, 2024–25, 2023–24, and 2022–23. Player catalogs and results follow that section's selected season; the other sections keep their own selection. Data captions show the retrieval date.
 5. **Season Replay:** select a season/conference, drag the game-date slider, or use Play/Pause and Start/End. Select up to six teams to follow their rank history. The left chart shows the top 10 on the selected date; expand the full standings table to see all teams.
 6. **Team Trends:** choose a team and the seasons to compare, switch between win percentage, scoring, opponent scoring, and league rank, then download the selected table as CSV.
-6. In the sidebar, expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
+7. In the sidebar, expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
 
 ### Stop, restart, or use different ports
 
@@ -152,7 +165,8 @@ Relative database paths resolve from the working directory.
 | --- | --- |
 | The browser cannot open the dashboard | Confirm Streamlit is running and use the exact port printed in its terminal |
 | UI reports a connection failure or timeout | Confirm FastAPI is running; open `/health` and check `NBA_API_URL` |
-| HTTP 503 or missing database | From the project root run `python -m scripts.import_data`, then restart FastAPI; check `NBA_DB_PATH` |
+| HTTP 503 or missing database | From the project root run `python -m scripts.import_data`, then `python -m scripts.import_games`, and restart FastAPI; check `NBA_DB_PATH` |
+| Replay unavailable or scoring averages shown as — | Run `python -m scripts.import_games` after the season-total import, then restart FastAPI |
 | No seasons or empty tables | Import the committed dataset and verify the health counts |
 | HTTP 404 or 422 | Read the displayed API detail and check the selected season or request parameters; inspect `/docs` |
 | `ModuleNotFoundError` | Activate this repository's environment and run `python -m pip install -r requirements.txt` |
@@ -190,7 +204,7 @@ python -m pytest -q --junitxml=logs/test-results.xml
 | `tests/test_leaderboards.py` | 16 | Games threshold, top-10 ordering, tie-breaks, validation, and caching |
 | `tests/test_leaderboards_ui.py` | 12 | Leaderboard controls, chart, table, and error states |
 
-Beyond the automated suite, the team checked all three sections together in a live browser session across all four seasons. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83. A teammate reproduced the setup from these instructions on the presentation computer.
+Beyond the automated suite, the team checked all three sections together in a live browser session across all four seasons. Leaderboard HTTP checks covered all three metrics at thresholds 1, 20, 70, 82, and 83. A teammate reproduced the original feature setup on the presentation computer. After the Dec 10 enhancements, live browser checks covered replay playback, final-date stopping, team switching, and trend metric switching. All 120 team-season scoring averages were checked against the raw game files, and trend ranks matched the standings endpoint.
 
 ## Application logs
 
@@ -216,7 +230,7 @@ api/
   storage.py              SQLite initialization and read-only SQL helper
   cache.py                Shared bounded TTL response cache
   logging_setup.py        Terminal and rotating file logging
-  schema.sql              Team and player table definitions
+  schema.sql              Team, player, and team-game table definitions
 ui/
   app.py                  Streamlit entry point and connection diagnostics
   comparison.py           Player selectors, grouped bars, and statistics table
@@ -244,7 +258,7 @@ requirements.txt          Pinned Python dependencies
 
 ## Data source and preparation
 
-Source attribution is **BoxScore Lab, data retrieved Dec 8, 2026, underlying statistics from NBA Stats / NBA.com**. The provider publishes the CSVs under **CC BY 4.0**. This project keeps the source snapshots and derives per-game averages and conference labels. [Source and reuse terms](https://boxscorelab.com/downloads/), [provider methodology](https://boxscorelab.com/methodology/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Source attribution is **BoxScore Lab, underlying statistics from NBA Stats / NBA.com**. Season totals were retrieved Dec 8, 2026; team-game results were retrieved Dec 10, 2026. The provider publishes the CSVs under **CC BY 4.0**. This project keeps the source snapshots and derives per-game averages and conference labels. [Source and reuse terms](https://boxscorelab.com/downloads/), [provider methodology](https://boxscorelab.com/methodology/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The dataset covers the **2022–23, 2023–24, 2024–25, and 2025–26 completed regular seasons**. The ongoing 2026–27 season is excluded. All required data is committed to the repository, so no download is needed to run the application.
 
@@ -254,7 +268,9 @@ The dataset covers the **2022–23, 2023–24, 2024–25, and 2025–26 complete
 | 2023–24 | 30 | 572 | `2023-24-team-standings.csv`, `2023-24-player-season-totals.csv` |
 | 2024–25 | 30 | 569 | `2024-25-team-standings.csv`, `2024-25-player-season-totals.csv` |
 | 2025–26 | 30 | 582 | `2025-26-team-standings.csv`, `2025-26-player-season-totals.csv` |
-| Total | 120 | 2,262 | Eight committed CSVs |
+| Total | 120 | 2,262 | Eight season-total CSVs |
+
+Four additional `YYYY-YY-team-game-results.csv` files contain 2,460 team-game rows per season (9,840 total, representing 4,920 matchups). Together with the eight season-total files, the repository contains 12 source CSV snapshots. Their separate retrieval dates and checksums are recorded in the two manifests.
 
 `data/manifest.json` records the four included seasons, each file's table and season, download URLs, retrieval date, and exact SHA-256 hashes. Preparation requires one team file and one player file per declared season, rejects files whose rows belong to a different season, and verifies hashes and row counts before converting the snapshots.
 
@@ -262,6 +278,7 @@ The dataset covers the **2022–23, 2023–24, 2024–25, and 2025–26 complete
 | --- | --- | --- |
 | `teams` | `season`, `team_id`, `team_name`, `conference`, `wins`, `losses` | `(season, team_id)` |
 | `players` | `season`, `player_id`, `player_name`, `games_played`, `points_per_game`, `rebounds_per_game`, `assists_per_game` | `(season, player_id)` |
+| `team_games` | `season`, `team_id`, `game_date`, `opponent_id`, `points`, `opponent_points` | `(season, team_id, game_date)` |
 
 Preparation renames source `team` to `team_id`, adds an explicit East/West mapping for all 30 teams, and derives each player's per-game values from season totals divided by games played. SQLite keeps full precision and the UI rounds for display. Within each season, every team has 82 games, each conference has 15 teams, and wins and losses each sum to 1,230.
 
@@ -319,9 +336,9 @@ League ranks are computed against every team in each season before filtering the
 | `GET /leaderboards?season=&metric=&min_games=` | Top-10 players for one statistic |
 | `GET /comparison?season=&player_a=&player_b=` | Two players' per-game statistics |
 
-Error handling is consistent across endpoints. Missing, malformed, or out-of-range parameters return 422 through FastAPI validation. Unknown seasons or players return 404. Valid filters with zero qualifying results return an empty `items` list. Database failures return 503. SQL queries use bound parameters through `api.storage.fetch_rows`, and metric names are checked against a whitelist before a column is chosen.
+Error handling is consistent across endpoints. Missing, malformed, or out-of-range parameters return 422 through FastAPI validation. Unknown seasons, players, or teams return 404. Valid filters with zero qualifying results return an empty `items` list. Database failures return 503. SQL queries use bound parameters through `api.storage.fetch_rows`, and metric names are checked against a whitelist before a column is chosen.
 
-The UI calls the API through `ui.api_client.fetch_json`, which applies a five-second timeout, raises HTTP errors, and validates that the response is a JSON object. Each feature section shows a clear message for empty results, connection failures, timeouts, and API validation errors, including the HTTP status and API detail, with a safe fallback for non-JSON responses.
+The UI calls the API through `ui.api_client.fetch_json`, which applies a five-second timeout, raises HTTP errors, and validates that the response is a JSON object. Each feature section shows a message for empty results or failed requests. Standings and leaderboards include HTTP status and API details with a safe fallback for non-JSON responses; the other sections provide feature-specific guidance.
 
 ## API response caching
 
@@ -368,7 +385,8 @@ Each member developed their feature on its own branch, opened a pull request to 
 
 ## Limitations
 
-- Comparisons are within a single regular season. The dashboard does not combine seasons or include playoffs.
+- Player comparisons are within a single regular season. Team Trends compares separate season records for the same franchise; it does not pool seasons into one record. All views exclude playoffs.
+- Scoring trends require a complete set of team-game results. Missing or incomplete scoring data is shown as —. Cross-season scoring averages are not adjusted for changes in pace or league scoring.
 - Player statistics are per-game averages without adjustment for minutes, role, or pace, so they do not show which player is better overall.
 - Standings break equal win percentages alphabetically, which is a statistical ordering, not the NBA's official tiebreakers.
 - Player IDs come from a hash of the player's name because the source provides no NBA IDs.
