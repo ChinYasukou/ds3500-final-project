@@ -23,7 +23,7 @@ def standings_chart(frame: pd.DataFrame) -> alt.Chart:
         x=alt.X("win_pct:Q", title="Win percentage", scale=alt.Scale(domain=[0, 1])),
         # sort=None keeps the order the API returned instead of sorting by name.
         y=alt.Y("team_name:N", sort=None, title=None,
-                axis=alt.Axis(labelLimit=220, labelOverlap=False)),
+                axis=alt.Axis(labelLimit=0, labelOverlap=False, labelFontSize=12)),
         # Bars and value labels share the conference color, which stays readable
         # on both Streamlit's light and dark backgrounds.
         color=alt.Color(
@@ -48,20 +48,25 @@ def standings_chart(frame: pd.DataFrame) -> alt.Chart:
         strokeDash=[4, 4], color="gray"
     ).encode(x="win_pct:Q")
     # Layers draw in order, so the labels go last and sit on top of the dashed line.
-    return (bars + even + labels).properties(height=26 * len(frame))
+    return (bars + even + labels).properties(height=max(300, 28 * len(frame)), padding={"right": 32})
 
 
 def render_standings() -> None:
     st.subheader("Team standings")
+    st.caption("Compare team records by win percentage, across the league or within a conference.")
     try:
         seasons = fetch_json("/seasons")["items"]
         if not seasons:
             st.info("No seasons available. Import the shared dataset and refresh the page.")
             return
-        season = st.selectbox("Season", seasons, key="standings_season")
-        conference = st.radio(
-            "Conference", CONFERENCES, horizontal=True, key="standings_conference"
-        )
+        with st.container(border=True):
+            season_column, conference_column = st.columns([1, 2], vertical_alignment="bottom")
+            with season_column:
+                season = st.selectbox("Season", seasons, key="standings_season")
+            with conference_column:
+                conference = st.radio(
+                    "Conference", CONFERENCES, horizontal=True, key="standings_conference"
+                )
         result = fetch_json("/standings", {"season": season, "conference": conference})
         if not result["items"]:
             st.info(f"No team records found for {conference} in {season}.")

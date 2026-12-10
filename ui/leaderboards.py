@@ -29,7 +29,7 @@ def leaderboard_chart(frame: pd.DataFrame, metric: str) -> alt.Chart:
         x=alt.X(f"{metric}:Q", title=title),
         # sort=None keeps the API's ranking instead of sorting names alphabetically.
         y=alt.Y("player_name:N", sort=None, title=None,
-                axis=alt.Axis(labelLimit=220, labelOverlap=False)),
+                axis=alt.Axis(labelLimit=0, labelOverlap=False, labelFontSize=12)),
     )
     bars = base.mark_bar(color=BAR_COLOR).encode(
         tooltip=[
@@ -42,23 +42,28 @@ def leaderboard_chart(frame: pd.DataFrame, metric: str) -> alt.Chart:
     labels = base.mark_text(align="left", dx=4, color=BAR_COLOR).encode(
         text=alt.Text(f"{metric}:Q", format=".1f")
     )
-    return (bars + labels).properties(height=26 * len(frame))
+    return (bars + labels).properties(height=max(300, 32 * len(frame)), padding={"right": 32})
 
 
 def render_leaderboards() -> None:
     st.subheader("Player leaderboards")
+    st.caption("Find the top 10 players in a statistic, with a minimum-games filter.")
     try:
         seasons = fetch_json("/seasons")["items"]
         if not seasons:
             st.info("No seasons available. Import the shared dataset and refresh the page.")
             return
-        season = st.selectbox("Season", seasons, key="leaderboards_season")
-        metric = st.selectbox(
-            "Statistic", list(METRICS), format_func=METRICS.get, key="leaderboards_metric"
-        )
-        min_games = st.slider(
-            "Minimum games played", 1, MAX_GAMES, DEFAULT_MIN_GAMES, key="leaderboards_min_games"
-        )
+        with st.container(border=True):
+            season_column, metric_column = st.columns([1, 2])
+            with season_column:
+                season = st.selectbox("Season", seasons, key="leaderboards_season")
+            with metric_column:
+                metric = st.selectbox(
+                    "Statistic", list(METRICS), format_func=METRICS.get, key="leaderboards_metric"
+                )
+            min_games = st.slider(
+                "Minimum games played", 1, MAX_GAMES, DEFAULT_MIN_GAMES, key="leaderboards_min_games"
+            )
         result = fetch_json(
             "/leaderboards", {"season": season, "metric": metric, "min_games": min_games}
         )

@@ -29,7 +29,7 @@ Each member also owns the broader test files for their feature:
 
 | Feature | API tests | UI tests |
 | --- | --- | --- |
-| Player comparison (Jinghao) | `tests/test_comparison.py` (13 cases) | `tests/test_comparison_ui.py` (11 cases) |
+| Player comparison (Jinghao) | `tests/test_comparison.py` (13 cases) | `tests/test_comparison_ui.py` (13 cases) |
 | Team standings (Sebastian) | `tests/test_standings.py` (11 cases) | `tests/test_standings_ui.py` (14 cases) |
 | Player leaderboards (Zexian) | `tests/test_leaderboards.py` (16 cases) | `tests/test_leaderboards_ui.py` (11 cases) |
 
@@ -72,7 +72,7 @@ python -m scripts.import_data
 python -m pytest -q
 ```
 
-If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **106 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
+If `python3` already reports Python 3.14, it can replace `python3.14` above. The import creates `data/nba.sqlite3` from the committed processed files and should report **120 teams and 2,262 players** (season records, not unique people or franchises). The test suite should report **109 passed**. The virtual environment and generated database stay local and are excluded from Git. Run all project commands from the repository root, the folder containing `README.md` and `requirements.txt`.
 
 For Windows PowerShell, use `py -3.14 -m venv .venv` and `.\.venv\Scripts\Activate.ps1` instead of the environment creation/activation commands above. The remaining `python -m ...` commands are the same. If activation is unavailable, call `.\.venv\Scripts\python.exe` directly in place of `python`.
 
@@ -108,11 +108,13 @@ If you pull changes later, reinstall requirements if they changed and run `pytho
 
 ### Check the three features
 
+Use the **Player Comparison**, **Team Standings**, and **Leaderboards** tabs. Each tab keeps its own season and filters. The comparison shows blue/orange player cards with per-game values and signed differences (this player minus the other player); differences are descriptive, not an overall player rating. Charts show value labels directly.
+
 1. **Player comparison:** select a completed season (2025–26 is the default); the section starts with LeBron James and Stephen Curry. Search/select another player and confirm that both the grouped bars and statistics table update. The second selector excludes the first player.
 2. **Team standings:** select a season, then switch between All, East, and West. The chart/table should contain 30 teams for All or 15 for one conference, ordered by win percentage. The dashed line marks 0.500; equal percentages follow alphabetical ordering rather than official NBA tiebreakers.
 3. **Player leaderboards:** select a season, then choose points, rebounds, or assists per game, then adjust minimum games (1–82, default 20). The chart and table show up to 10 qualifying players, sorted by the selected statistic.
 4. Switch each section through 2025–26, 2024–25, 2023–24, and 2022–23. Player catalogs and results follow that section's selected season; the other sections keep their own selection. Data captions show the retrieval date.
-5. Expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
+5. In the sidebar, expand **Connection status** and select **Check API and database connection** to confirm the API and SQLite are available.
 
 ### Stop, restart, or use different ports
 
@@ -160,7 +162,7 @@ Relative database paths resolve from the working directory.
 python -m pytest -q
 ```
 
-The suite has **106 test cases** and passes on the four-season snapshot. To save machine-readable results:
+The suite has **109 test cases** and passes on the four-season snapshot. To save machine-readable results:
 
 ```bash
 python -m pytest -q --junitxml=logs/test-results.xml
@@ -172,9 +174,9 @@ python -m pytest -q --junitxml=logs/test-results.xml
 | `tests/test_shared_data.py` | 12 | Validation, multi-season preparation, repeat imports, rollback, and snapshot checks |
 | `tests/test_shared_api.py` | 4 | Selectors, cache hits, expiration, capacity, and concurrency |
 | `tests/test_logging.py` | 5 | File output, request errors, cache events, and query omission |
-| `tests/test_multi_season.py` | 4 | Four-season API/cache results, all three season selectors, and rookie selection reset when switching seasons |
+| `tests/test_multi_season.py` | 5 | Four-season API/cache results, all three season selectors, and rookie selection reset when switching seasons |
 | `tests/test_comparison.py` | 13 | Comparison results, validation, SQL binding, and caching |
-| `tests/test_comparison_ui.py` | 11 | Player selection, displayed values, chart, and failure states |
+| `tests/test_comparison_ui.py` | 13 | Player selection, displayed values, chart, and failure states |
 | `tests/test_standings.py` | 11 | Conference filtering, win percentage, tie order, validation, and caching |
 | `tests/test_standings_ui.py` | 14 | Conference changes, values, tie note, API error details, non-JSON fallback, and missing error responses |
 | `tests/test_leaderboards.py` | 16 | Games threshold, top-10 ordering, tie-breaks, validation, and caching |
@@ -212,6 +214,7 @@ ui/
   standings.py            Conference filter, win-percentage bars, and standings table
   api_client.py           Shared HTTP JSON client with timeout
   data_info.py            Shared season and snapshot attribution caption
+  style.py                Responsive layout and blue/orange comparison card styling
 scripts/
   init_db.py              Create empty SQLite tables
   prepare_data.py         Verify snapshots and rebuild cleaned CSVs

@@ -165,3 +165,23 @@ def test_comparison_page_handles_non_json_api_error(monkeypatch):
     assert not page.exception
     assert "HTTP 502" in page.error[0].value
     assert "Bad gateway" not in page.error[0].value
+
+
+def test_summary_cards_show_player_values_and_signed_differences(api_calls):
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
+    assert not page.exception
+    assert [m.value for m in page.metric] == ["24.4", "7.8", "8.2", "24.5", "4.4", "6.0"]
+    assert [m.delta for m in page.metric[:3]] == ["-0.1 vs Stephen Curry", "+3.4 vs Stephen Curry", "+2.2 vs Stephen Curry"]
+    page.selectbox[1].set_value("p3").run()
+    assert not page.exception
+    assert [m.value for m in page.metric[:3]] == ["28.2", "8.2", "7.7"]
+    assert [m.delta for m in page.metric[:3]] == ["+3.7 vs Stephen Curry", "+3.8 vs Stephen Curry", "+1.7 vs Stephen Curry"]
+
+
+def test_comparison_chart_labels_the_same_values_as_the_table(api_calls):
+    page = AppTest.from_function(comparison_page, default_timeout=10).run()
+    chart = json.loads(page.get("vega_lite_chart")[0].proto.spec)
+    labels = [layer for layer in chart.get("layer", []) if layer["mark"]["type"] == "text"]
+    assert len(labels) == 1
+    assert labels[0]["encoding"]["text"] == {"field": "Average", "format": ".1f", "type": "quantitative"}
+    assert page.dataframe[0].value.iloc[0].tolist() == ["Points per game", "24.4", "24.5"]

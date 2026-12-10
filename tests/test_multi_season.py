@@ -121,3 +121,25 @@ def test_switching_seasons_resets_players_missing_from_new_catalog(snapshot_clie
     assert luka in [latest["player_a"], latest["player_b"]]
     assert page.selectbox("standings_season").value == "2025-26"
     assert page.selectbox("leaderboards_season").value == "2025-26"
+
+
+def test_interface_tabs_keep_all_features_available_and_health_in_sidebar(snapshot_client, monkeypatch):
+    client, _ = snapshot_client
+
+    def get(url, params=None, timeout=None):
+        reply = client.get(urlparse(url).path, params=params)
+        response = requests.Response()
+        response.status_code = reply.status_code
+        response._content = reply.content
+        return response
+
+    monkeypatch.setattr(requests, "get", get)
+    page = AppTest.from_file(ROOT / "ui/app.py", default_timeout=15).run()
+    assert [tab.label for tab in page.tabs] == ["Player Comparison", "Team Standings", "Leaderboards"]
+    assert len(page.tabs[0].metric) == 6
+    assert len(page.tabs[1].radio) == 1
+    assert len(page.tabs[2].slider) == 1
+    page.sidebar.button[0].click().run()
+    assert not page.exception
+    assert any("Connected" in message.value for message in page.sidebar.success)
+    assert len(page.get("vega_lite_chart")) == 3
